@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Luxrious Look Salon — considered hair, skin, makeup, nail and spa rituals in a calm, light-filled studio.">
+    <meta name="theme-color" content="#F7EDE8">
+    <title>Luxrious Look Salon | Beauty meets luxury, only at Luxurious Looks Salon.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- ============ 1. NAVIGATION ============ -->
+    <header class="site-header" id="top">
+        <div class="header-inner container">
+            <a class="brand" href="#home" aria-label="Luxrious Look Salon — home">
+                <span class="brand-name">Luxrious <em>Look</em></span>
+                <span class="brand-tag">Salon &amp; Spa</span>
+            </a>
+
+            <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+                <ul class="nav-list">
+                    <li><a class="nav-link" href="#home">Home</a></li>
+                    <li><a class="nav-link" href="#about">About</a></li>
+                    <li><a class="nav-link" href="#services">Services</a></li>
+                    <li><a class="nav-link" href="#gallery">Gallery</a></li>
+                    <li><a class="nav-link" href="#testimonials">Reviews</a></li>
+                    <li><a class="nav-link" href="#contact">Contact</a></li>
+                </ul>
+                <a class="btn btn-primary nav-book" href="#booking">Book Appointment</a>
+            </nav>
+
+            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Open menu">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </header>
+
+    <main id="main">
+        <!-- ============ 2. HERO ============ -->
+        <section class="hero" id="home" aria-labelledby="hero-title">
+            <div class="hero-inner container">
+                <div class="hero-copy">
+                    <p class="eyebrow">Hair · Skin · Makeup · Spa</p>
+                    <h1 id="hero-title">Beauty That <em>Feels Like You</em></h1>
+                    <p class="hero-lead">Unhurried hair, skin and self-care rituals, shaped around you in a calm, light-filled studio. Come in for a refresh — leave feeling entirely yourself.</p>
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" href="#booking">Book Appointment</a>
+                        <a class="btn btn-outline" href="#services">Explore Services</a>
+                    </div>
+                    <dl class="hero-meta">
+                        <div><dt>Open</dt><dd>Mon – Sat, 10am – 8pm</dd></div>
+                        <div><dt>Find us</dt><dd>12 Rose Avenue</dd></div>
+                    </dl>
+                </div>
+
+                <div class="hero-media">
+                    <figure class="hero-photo hero-photo-main">
+                        <img src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1400&q=85" alt="Bright salon interior with softly coloured styling chairs" width="1400" height="1750" fetchpriority="high">
+                    </figure>
+                    <figure class="hero-photo hero-photo-inset">
+                        <img src="https://images.unsplash.com/photo-1560869713-7d0a29430803?auto=format&fit=crop&w=600&q=85" alt="Stylist finishing a soft, polished hairstyle" width="600" height="750">
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ 3. ABOUT ============ -->
+        <section class="about section" id="about" aria-labelledby="about-title">
+            <div class="about-inner container">
+                <figure class="about-photo" data-reveal>
+                    <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1100&q=85" alt="Stylist carefully shaping a guest's hair" width="1100" height="1375" loading="lazy" decoding="async">
+                </figure>
+
+                <div class="about-copy" data-reveal>
+                    <p class="eyebrow">About Luxrious Look</p>
+                    <h2 id="about-title">A quieter kind of <em>luxury</em></h2>
+                    <p class="lead">More than a salon, Luxrious Look is a pause in your week — a calm, considered space where every visit begins with listening.</p>
+                    <p>Our stylists and therapists take time to understand your hair, your skin and how you want to feel. Then we create something that's entirely yours: polished, effortless and easy to live with long after you leave.</p>
+
+                    <ul class="values">
+                        <li><span class="values-title">Consultation first</span><span>Every service starts with a conversation, never a script.</span></li>
+                        <li><span class="values-title">Gentle, quality products</span><span>Chosen for how they treat your hair and skin.</span></li>
+                        <li><span class="values-title">Time to unwind</span><span>Unrushed appointments in a calm, private setting.</span></li>
+                    </ul>
+
+                    <a class="link-arrow" href="#contact">Visit the studio <span aria-hidden="true">→</span></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ 4. SERVICES ============ -->
+        <section class="services section" id="services" aria-labelledby="services-title">
+            <div class="container">
+                <header class="section-head section-head-center" data-reveal>
+                    <p class="eyebrow">Our Services</p>
+                    <h2 id="services-title">Find your kind of <em>beautiful</em></h2>
+                    <p>Six signature rituals, each tailored to you. Choose one to start your booking.</p>
+                </header>
+
+                <div class="service-grid">
+                    <article class="service-card" data-reveal>
+                        <a class="service-media" href="#booking" data-book-service="Hair styling" tabindex="-1" aria-hidden="true">
+                            <img src="https://images.unsplash.com/photo-1560869713-7d0a29430803?auto=format&fit=crop&w=800&q=80" alt="" width="800" height="1000" loading="lazy" decoding="async">
+                        </a>
+                        <div class="service-body">
+                            <p class="service-meta">01 — Hair</p>
+                            <h3>Hair Styling</h3>
+                            <p>Precision cuts, color and blowouts designed around your texture and lifestyle.</p>
+                            <a class="link-arrow" href="#booking" data-book-service="Hair styling">Book this service <span aria-hidden="true">→</span></a>
+                        </div>
+                    </article>
+
+                    <article class="service-card" data-reveal>
+                        <a class="service-media" href="#booking" data-book-service="Hair spa" tabindex="-1" aria-hidden="true">
+                            <img src="https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=800&q=80" alt="" width="800" height="1000" loading="lazy" decoding="async">
+                        </a>
+                        <div class="service-body">
+                            <p class="service-meta">02 — Restore</p>
+                            <h3>Hair Spa</h3>
+                            <p>A deeply nourishing wash, mask and scalp massage for softness and shine.</p>
+                            <a class="link-arrow" href="#booking" data-book-service="Hair spa">Book this service <span aria-hidden="true">→</span></a>
+                        </div>
+                    </article>
+
+                    <article class="service-card" data-reveal>
+                        <a class="service-media" href="#booking" data-book-service="Facial" tabindex="-1" aria-hidden="true">
+                            <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=800&q=80" alt="" width="800" height="1000" loading="lazy" decoding="async">
+                        </a>
+                        <div class="service-body">
+                            <p class="service-meta">03 — Skin</p>
+                            <h3>Facials</h3>
+                            <p>Personalised skincare treatments for a fresh, rested and luminous complexion.</p>
+                            <a class="link-arrow" href="#booking" data-book-service="Facial">Book this service <span aria-hidden="true">→</span></a>
+                        </div>
+                    </article>
+
+                    <article class="service-card" data-reveal>
+                        <a class="service-media" href="#booking" data-book-service="Makeup" tabindex="-1" aria-hidden="true">
+                            <img src="https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=800&q=80" alt="" width="800" height="1000" loading="lazy" decoding="async">
+                        </a>
+                        <div class="service-body">
+                            <p class="service-meta">04 — Makeup</p>
+                            <h3>Makeup</h3>
+                            <p>Soft, luminous looks for weddings, events and every occasion in between.</p>
+                            <a class="link-arrow" href="#booking" data-book-service="Makeup">Book this service <span aria-hidden="true">→</span></a>
+                        </div>
+                    </article>
+
+                    <article class="service-card" data-reveal>
+                        <a class="service-media" href="#booking" data-book-service="Manicure &amp; pedicure" tabindex="-1" aria-hidden="true">
+                            <img src="https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=800&q=80" alt="" width="800" height="1000" loading="lazy" decoding="async">
+                        </a>
+                        <div class="service-body">
+                            <p class="service-meta">05 — Nails</p>
+                            <h3>Manicure &amp; Pedicure</h3>
+                            <p>Careful shaping, cuticle care and a flawless, long-lasting finish.</p>
+                            <a class="link-arrow" href="#booking" data-book-service="Manicure &amp; pedicure">Book this service <span aria-hidden="true">→</span></a>
+                        </div>
+                    </article>
+
+                    <article class="service-card" data-reveal>
+                        <a class="service-media" href="#booking" data-book-service="Spa" tabindex="-1" aria-hidden="true">
+                            <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=800&q=80" alt="" width="800" height="1000" loading="lazy" decoding="async">
+                        </a>
+                        <div class="service-body">
+                            <p class="service-meta">06 — Unwind</p>
+                            <h3>Spa &amp; Massage</h3>
+                            <p>Warm oils and slow, restorative massage to release tension and reset.</p>
+                            <a class="link-arrow" href="#booking" data-book-service="Spa">Book this service <span aria-hidden="true">→</span></a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ 5. FEATURED TREATMENTS ============ -->
+        <section class="featured section" id="featured" aria-labelledby="featured-title">
+            <div class="featured-inner container">
+                <figure class="featured-photo" data-reveal>
+                    <img id="featured-image" src="https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=1100&q=85" alt="Stylist creating a smooth, voluminous blowout" width="1100" height="1375" loading="lazy" decoding="async">
+                </figure>
+
+                <div class="featured-copy" data-reveal>
+                    <p class="eyebrow">Featured Treatments</p>
+                    <h2 id="featured-title">Our guests' <em>favourites</em></h2>
+                    <p class="lead">The rituals our guests return for, season after season.</p>
+
+                    <ol class="treatment-list">
+                        <li class="treatment" data-image="https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=1100&q=85" data-alt="Stylist creating a smooth, voluminous blowout">
+                            <div class="treatment-head">
+                                <h3>The Signature Blowout</h3>
+                                <span class="treatment-time">45 min</span>
+                            </div>
+                            <p>Wash, treatment and a glossy, lasting blow-dry finished by hand.</p>
+                            <a class="link-arrow" href="#booking" data-book-service="Hair styling">Book <span aria-hidden="true">→</span></a>
+                        </li>
+                        <li class="treatment" data-image="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&fit=crop&w=1100&q=85" data-alt="Guest relaxing during a gentle facial treatment">
+                            <div class="treatment-head">
+                                <h3>The Soft-Glow Facial</h3>
+                                <span class="treatment-time">60 min</span>
+                            </div>
+                            <p>Cleanse, exfoliate, mask and massage, tailored to your skin on the day.</p>
+                            <a class="link-arrow" href="#booking" data-book-service="Facial">Book <span aria-hidden="true">→</span></a>
+                        </li>
+                        <li class="treatment" data-image="https://images.unsplash.com/photo-1519415510236-718bdfcd89c8?auto=format&fit=crop&w=1100&q=85" data-alt="Feet soaking in a warm floral pedicure bath">
+                            <div class="treatment-head">
+                                <h3>The Ritual Pedicure</h3>
+                                <span class="treatment-time">50 min</span>
+                            </div>
+                            <p>A warm floral soak, gentle exfoliation and a polished, lasting finish.</p>
+                            <a class="link-arrow" href="#booking" data-book-service="Manicure &amp; pedicure">Book <span aria-hidden="true">→</span></a>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- Full-width image band -->
+        <section class="banner" aria-label="An invitation to slow down">
+            <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=2000&q=80" alt="" loading="lazy" decoding="async">
+            <div class="banner-copy container" data-reveal>
+                <p class="eyebrow eyebrow-light">The Luxrious Look Experience</p>
+                <p class="banner-quote">Slow down. You're in <em>good hands.</em></p>
+                <a class="btn btn-light" href="#booking">Reserve Your Visit</a>
+            </div>
+        </section>
+
+        <!-- ============ 6. GALLERY ============ -->
+        <section class="gallery section" id="gallery" aria-labelledby="gallery-title">
+            <div class="container">
+                <header class="section-head section-head-split" data-reveal>
+                    <div>
+                        <p class="eyebrow">Gallery</p>
+                        <h2 id="gallery-title">Inside the <em>studio</em></h2>
+                    </div>
+                    <p>Soft light, quiet corners and the small details that make a visit feel special.</p>
+                </header>
+
+                <div class="gallery-grid">
+                    <button class="gallery-item g-1" type="button" data-reveal>
+                        <img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=1200&q=80" alt="Sunlit styling stations inside the salon" loading="lazy" decoding="async">
+                        <span class="gallery-caption">A warm welcome</span>
+                    </button>
+                    <button class="gallery-item g-2" type="button" data-reveal>
+                        <img src="https://images.unsplash.com/photo-1605980625969-513c0d1f0c8d?auto=format&fit=crop&w=800&q=80" alt="Guest relaxing with a gentle face mask treatment" loading="lazy" decoding="async">
+                        <span class="gallery-caption">Skin rituals</span>
+                    </button>
+                    <button class="gallery-item g-3" type="button" data-reveal>
+                        <img src="https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=800&q=80" alt="Stylist creating volume with a round brush and dryer" loading="lazy" decoding="async">
+                        <span class="gallery-caption">The finishing touch</span>
+                    </button>
+                    <button class="gallery-item g-4" type="button" data-reveal>
+                        <img src="https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=800&q=80" alt="Carefully chosen skincare product on a soft background" loading="lazy" decoding="async">
+                        <span class="gallery-caption">Little details</span>
+                    </button>
+                    <button class="gallery-item g-5" type="button" data-reveal>
+                        <img src="https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=800&q=80" alt="Guest enjoying a relaxing hair wash at the basin" loading="lazy" decoding="async">
+                        <span class="gallery-caption">The basin</span>
+                    </button>
+                    <button class="gallery-item g-6" type="button" data-reveal>
+                        <img src="https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?auto=format&fit=crop&w=800&q=80" alt="Makeup brushes arranged at a softly lit vanity" loading="lazy" decoding="async">
+                        <span class="gallery-caption">The makeup bar</span>
+                    </button>
+                    <button class="gallery-item g-7" type="button" data-reveal>
+                        <img src="https://images.unsplash.com/photo-1706795033849-7ca391f007c5?auto=format&fit=crop&w=1200&q=80" alt="Candles and soft towels prepared in the spa room" loading="lazy" decoding="async">
+                        <span class="gallery-caption">Time to unwind</span>
+                    </button>
+                </div>
+            </div>
+
+            <dialog class="lightbox" id="lightbox" aria-label="Gallery image viewer">
+                <button class="lightbox-close" type="button" aria-label="Close image">×</button>
+                <button class="lightbox-nav lightbox-prev" type="button" aria-label="Previous image">←</button>
+                <figure class="lightbox-figure">
+                    <img src="" alt="">
+                    <figcaption></figcaption>
+                </figure>
+                <button class="lightbox-nav lightbox-next" type="button" aria-label="Next image">→</button>
+            </dialog>
+        </section>
+
+        <!-- ============ 7. TESTIMONIALS ============ -->
+        <!-- Replace these sample quotes with genuine reviews from your guests (with their permission) before going live. -->
+        <section class="testimonials section" id="testimonials" aria-labelledby="testimonials-title">
+            <div class="container">
+                <header class="section-head section-head-center" data-reveal>
+                    <p class="eyebrow">Kind Words</p>
+                    <h2 id="testimonials-title">Loved by our <em>guests</em></h2>
+                </header>
+
+                <div class="testimonial-grid">
+                    <figure class="testimonial" data-reveal>
+                        <blockquote>“The calmest hour of my month. My stylist listened properly and I left with hair that still looked effortless a week later.”</blockquote>
+                        <figcaption><span class="t-name">Hair styling guest</span><span class="t-detail">Signature Blowout</span></figcaption>
+                    </figure>
+                    <figure class="testimonial" data-reveal>
+                        <blockquote>“My skin hasn't felt this good in years. Everything was explained gently, with no pressure to buy anything.”</blockquote>
+                        <figcaption><span class="t-name">Facial guest</span><span class="t-detail">Soft-Glow Facial</span></figcaption>
+                    </figure>
+                    <figure class="testimonial" data-reveal>
+                        <blockquote>“Soft, glowing, and still completely me. The team made a busy morning feel like a treat.”</blockquote>
+                        <figcaption><span class="t-name">Occasion makeup guest</span><span class="t-detail">Makeup</span></figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ 8. BOOKING ============ -->
+        <section class="booking section" id="booking" aria-labelledby="booking-title">
+            <div class="booking-inner container">
+                <div class="booking-copy" data-reveal>
+                    <p class="eyebrow">Book an Appointment</p>
+                    <h2 id="booking-title">Let's make a little <em>time for you</em></h2>
+                    <p class="lead">Tell us what you'd like and when suits you best. We'll get in touch to confirm the perfect time.</p>
+                    <ul class="booking-steps">
+                        <li><span>1</span>Choose your service and a preferred date.</li>
+                        <li><span>2</span>We'll call or message to confirm availability.</li>
+                        <li><span>3</span>Arrive a few minutes early and simply relax.</li>
+                    </ul>
+                    <p class="booking-alt">Prefer to talk? Call <a href="tel:+910000000000">+91 00000 00000</a></p>
+                </div>
+
+                <form class="booking-form" id="appointment-form" novalidate data-reveal>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="guest-name">Full name <span aria-hidden="true">*</span></label>
+                            <input id="guest-name" type="text" name="name" autocomplete="name" required aria-describedby="guest-name-error">
+                            <p class="field-error" id="guest-name-error"></p>
+                        </div>
+                        <div class="field">
+                            <label for="guest-phone">Phone number <span aria-hidden="true">*</span></label>
+                            <input id="guest-phone" type="tel" name="phone" autocomplete="tel" inputmode="tel" required aria-describedby="guest-phone-error">
+                            <p class="field-error" id="guest-phone-error"></p>
+                        </div>
+                        <div class="field field-full">
+                            <label for="guest-email">Email <span class="optional">(optional)</span></label>
+                            <input id="guest-email" type="email" name="email" autocomplete="email" aria-describedby="guest-email-error">
+                            <p class="field-error" id="guest-email-error"></p>
+                        </div>
+                        <div class="field field-full">
+                            <label for="guest-service">Service <span aria-hidden="true">*</span></label>
+                            <select id="guest-service" name="service" required aria-describedby="guest-service-error">
+                                <option value="">Select a service</option>
+                                <option>Hair styling</option>
+                                <option>Hair spa</option>
+                                <option>Facial</option>
+                                <option>Makeup</option>
+                                <option>Manicure &amp; pedicure</option>
+                                <option>Spa</option>
+                            </select>
+                            <p class="field-error" id="guest-service-error"></p>
+                        </div>
+                        <div class="field">
+                            <label for="guest-date">Preferred date <span aria-hidden="true">*</span></label>
+                            <input id="guest-date" type="date" name="date" required aria-describedby="guest-date-error">
+                            <p class="field-error" id="guest-date-error"></p>
+                        </div>
+                        <div class="field">
+                            <label for="guest-time">Preferred time <span aria-hidden="true">*</span></label>
+                            <select id="guest-time" name="time" required aria-describedby="guest-time-error">
+                                <option value="">Select a time</option>
+                                <option>Morning (10am – 12pm)</option>
+                                <option>Midday (12pm – 3pm)</option>
+                                <option>Afternoon (3pm – 6pm)</option>
+                                <option>Evening (6pm – 8pm)</option>
+                            </select>
+                            <p class="field-error" id="guest-time-error"></p>
+                        </div>
+                        <div class="field field-full">
+                            <label for="guest-notes">Anything we should know? <span class="optional">(optional)</span></label>
+                            <textarea id="guest-notes" name="notes" rows="3"></textarea>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary btn-block" type="submit">Book Appointment</button>
+                    <p class="form-status" role="status" aria-live="polite"></p>
+                    <p class="form-note">Fields marked * are required. This form is a demo and is not yet connected to a booking system, so no details are sent anywhere.</p>
+                </form>
+            </div>
+        </section>
+
+        <!-- ============ 9. CONTACT ============ -->
+        <section class="contact section" id="contact" aria-labelledby="contact-title">
+            <div class="contact-inner container">
+                <div class="contact-copy" data-reveal>
+                    <p class="eyebrow">Visit Us</p>
+                    <h2 id="contact-title">We saved you <em>a seat</em></h2>
+
+                    <div class="contact-grid">
+                        <div class="contact-block">
+                            <h3>Address</h3>
+                            <p>12 Rose Avenue<br>Your City, Your State 000 000</p>
+                            <a class="link-arrow" href="https://maps.google.com/?q=12+Rose+Avenue" target="_blank" rel="noopener noreferrer">Get directions <span aria-hidden="true">↗</span></a>
+                        </div>
+                        <div class="contact-block">
+                            <h3>Contact</h3>
+                            <p><a href="tel:+910000000000">+91 00000 00000</a><br><a href="mailto:hello@luxriouslook.example">hello@luxriouslook.example</a></p>
+                        </div>
+                        <div class="contact-block">
+                            <h3>Opening Hours</h3>
+                            <dl class="hours">
+                                <div><dt>Monday – Friday</dt><dd>10am – 8pm</dd></div>
+                                <div><dt>Saturday</dt><dd>10am – 8pm</dd></div>
+                                <div><dt>Sunday</dt><dd>By appointment</dd></div>
+                            </dl>
+                        </div>
+                        <div class="contact-block">
+                            <h3>Follow Us</h3>
+                            <ul class="social-list">
+                                <li><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg>
+                                </a></li>
+                                <li><a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8.5V7c0-.8.5-1.2 1.2-1.2H17V3h-2.6C11.9 3 11 4.6 11 6.8v1.7H9v3h2V21h3v-9.5h2.4l.4-3H14z"/></svg>
+                                </a></li>
+                                <li><a href="https://www.pinterest.com/" target="_blank" rel="noopener noreferrer" aria-label="Pinterest">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M11 8.5c2.5-.8 5 .6 4.6 3.3-.3 2-2 3.1-3.6 2.4M12.2 10 10 20"/></svg>
+                                </a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <figure class="contact-photo" data-reveal>
+                    <img src="https://images.unsplash.com/photo-1633681926022-84c23e8cb2d6?auto=format&fit=crop&w=1000&q=80" alt="Inside the salon, with styling stations and round mirrors" width="1000" height="1250" loading="lazy" decoding="async">
+                </figure>
+            </div>
+        </section>
+    </main>
+
+    <!-- ============ 10. FOOTER ============ -->
+    <footer class="site-footer">
+        <div class="footer-top container">
+            <div class="footer-brand">
+                <a class="brand brand-light" href="#home" aria-label="Luxrious Look Salon — back to top">
+                    <span class="brand-name">Luxrious <em>Look</em></span>
+                    <span class="brand-tag">Salon &amp; Spa</span>
+                </a>
+                <p>Thoughtful beauty, in a space made for slowing down.</p>
+                <a class="btn btn-primary" href="#booking">Book Appointment</a>
+            </div>
+
+            <nav class="footer-col" aria-label="Footer navigation">
+                <h3>Explore</h3>
+                <ul>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#featured">Featured</a></li>
+                    <li><a href="#gallery">Gallery</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+
+            <div class="footer-col">
+                <h3>Visit</h3>
+                <ul>
+                    <li>12 Rose Avenue</li>
+                    <li>Your City, Your State</li>
+                    <li><a href="tel:+910000000000">+91 00000 00000</a></li>
+                    <li>Mon – Sat, 10am – 8pm</li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>Follow</h3>
+                <ul>
+                    <li><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
+                    <li><a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a></li>
+                    <li><a href="https://www.pinterest.com/" target="_blank" rel="noopener noreferrer">Pinterest</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom container">
+            <p>© <span id="year"></span> Luxrious Look Salon. All rights reserved.</p>
+            <a href="#home">Back to top ↑</a>
+        </div>
+    </footer>
+</body>
+</html>

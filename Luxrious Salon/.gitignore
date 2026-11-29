@@ -1,0 +1,27 @@
+# ---- Dependencies (re-created by "npm install") ----
+node_modules/
+
+# ---- Build output (re-created by "npm run build") ----
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# ---- Secrets: never commit real environment files ----
+.env
+.env.*
+!.env.example
+
+# ---- Generated Prisma client ----
+backend/src/generated/
+
+# ---- Hosting / tooling ----
+.vercel/
+coverage/
+*.log
+npm-debug.log*
+
+# ---- Operating system files ----
+.DS_Store
+Thumbs.db

@@ -1,0 +1,74 @@
+/* Admin panel styles (Tailwind CSS). Loaded only by app/admin/layout.tsx —
+   the public website keeps its original site.css and is never affected by Tailwind. */
+@import "tailwindcss";
+
+/* Brand fonts, loaded by next/font in the admin layout. */
+@theme inline {
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-dmsans), "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Brand colours → utilities such as bg-cream, text-cocoa, border-blush, bg-rose. */
+@theme {
+  --color-rose: #b98486;
+  --color-rose-deep: #a6716f;
+  --color-rose-chart: #b05a64; /* chart bars: same family, saturated enough to read as colour */
+  --color-cream: #f7ede8;
+  --color-cocoa: #59413e;
+  --color-cocoa-dark: #3e2c2a;
+  --color-blush: #e8d9d1;
+  --color-taupe: #a18a80;
+  --color-ivory: #fcfaf7;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-ivory font-sans text-cocoa antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-rose);
+    outline-offset: 2px;
+  }
+  ::selection {
+    @apply bg-rose text-white;
+  }
+}
+
+@layer components {
+  .admin-table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+  .admin-table thead {
+    @apply border-b border-cocoa/10 bg-ivory text-[11px] font-semibold tracking-[0.12em] text-cocoa/60 uppercase;
+  }
+  .admin-table th {
+    @apply px-5 py-3.5;
+  }
+  .admin-table tbody {
+    @apply divide-y divide-cocoa/10;
+  }
+  .admin-table tbody tr {
+    @apply transition-colors hover:bg-ivory;
+  }
+  .admin-table td {
+    @apply px-5 py-4 align-middle;
+  }
+}
+
+/* The native <dialog> backdrop used by admin modals. */
+dialog.admin-modal::backdrop {
+  background: rgb(62 44 42 / 0.45);
+  backdrop-filter: blur(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
