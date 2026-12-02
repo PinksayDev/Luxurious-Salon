@@ -66,7 +66,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
-          <MenuIcon className="size - [18px]" />
+          <MenuIcon className="size-[18px]" />
         </button>
       </div>
 
@@ -84,7 +84,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                     active ? "bg-white text-rose-deep shadow-[inset_2px_0_0_#b98486]" : "text-cocoa/70 hover:bg-white/65 hover:text-cocoa"
                   }`}
                 >
-                  <NavIcon className={`size - [18px] shrink-0 ${active ? "text-rose-deep" : ""}`} />
+                  <NavIcon className={`size-[18px] shrink-0 ${active ? "text-rose-deep" : ""}`} />
                   <span className={sidebarCollapsed ? "lg:hidden" : ""}>{label}</span>
                 </Link>
               </li>
@@ -93,7 +93,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </ul>
       </nav>
 
-      <div className="mt-auto space-y-3 border-t border-cocoa/10 px-4 py-4 text-sm">
+      <div className="mt-auto space-y-3 border-t border-cocoa/10 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-sm">
         <Link href="/" target="_blank" title={sidebarCollapsed ? "View website" : undefined} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-cocoa/65 transition hover:bg-white/65 hover:text-cocoa">
           <ExternalIcon className="size-4 shrink-0" /> <span className={sidebarCollapsed ? "lg:hidden" : ""}>View website</span>
         </Link>
@@ -128,7 +128,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex min-h- [68px] items-center gap-3 border-b border-cocoa/10 bg-ivory/95 px-4 sm:px-6 lg:px-10">
+        <header className="sticky top-0 z-30 flex min-h-[68px] items-center gap-3 border-b border-cocoa/10 bg-ivory/95 px-4 pt-[env(safe-area-inset-top)] sm:px-6 lg:px-10">
           <button
             type="button"
             className="-ml-1 rounded-md p-2 hover:bg-cocoa/5 lg:hidden"
@@ -157,10 +157,63 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main id="admin-main" className="mx-auto w-full max-w- [1440px] flex-1 px-4 py-7 sm:px-6 sm:py-9 lg:px-10">
+        <main
+          id="admin-main"
+          className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-7 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-9 lg:px-10 lg:pb-9"
+        >
           {children}
         </main>
       </div>
+
+      <AdminTabBar pathname={pathname} onMore={() => setMenuOpen(true)} />
     </div>
+  );
+}
+
+/** Bottom tab bar on phones, like a native app. The most-used pages are one tap away; "More" opens the full menu. */
+const TAB_ITEMS: { href: string; label: string; icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
+  { href: "/admin/dashboard", label: "Home", icon: DashboardIcon },
+  { href: "/admin/appointments", label: "Bookings", icon: CalendarIcon },
+  { href: "/admin/customers", label: "Customers", icon: UsersIcon },
+  { href: "/admin/gallery", label: "Gallery", icon: ImageIcon },
+];
+
+function AdminTabBar({ pathname, onMore }: { pathname: string; onMore: () => void }) {
+  const tabClass = (active: boolean) =>
+    `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
+      active ? "text-rose-deep" : "text-cocoa/60 active:text-cocoa"
+    }`;
+  const pillClass = (active: boolean) =>
+    `flex h-7 w-14 items-center justify-center rounded-full transition-colors ${active ? "bg-rose/20" : ""}`;
+
+  return (
+    <nav
+      aria-label="Admin quick navigation"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-cocoa/10 bg-ivory/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-22px_rgba(89,65,62,0.55)] backdrop-blur-md lg:hidden"
+    >
+      <ul className="grid grid-cols-5">
+        {TAB_ITEMS.map(({ href, label, icon: Icon }) => {
+          const active = pathname.startsWith(href);
+          return (
+            <li key={href}>
+              <Link href={href} className={tabClass(active)} aria-current={active ? "page" : undefined}>
+                <span className={pillClass(active)}>
+                  <Icon className="size-5" />
+                </span>
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+        <li>
+          <button type="button" className={tabClass(false)} onClick={onMore} aria-label="More pages and log out">
+            <span className={pillClass(false)}>
+              <MenuIcon className="size-5" />
+            </span>
+            More
+          </button>
+        </li>
+      </ul>
+    </nav>
   );
 }

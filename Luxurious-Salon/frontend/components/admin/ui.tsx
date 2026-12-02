@@ -90,7 +90,8 @@ export function Field({ label, htmlFor, hint, error, optional, children, classNa
 }
 
 const inputBase =
-  "w-full rounded-md border bg-white px-3.5 text-[15px] text-cocoa placeholder:text-cocoa/40 transition focus:outline-none focus:ring-3 focus:ring-rose/20 disabled:bg-ivory";
+  // 16px on phones: iOS Safari zooms into any smaller field when it is tapped.
+  "w-full rounded-md border bg-white px-3.5 text-base text-cocoa placeholder:text-cocoa/40 transition focus:outline-none focus:ring-3 focus:ring-rose/20 disabled:bg-ivory sm:text-[15px]";
 const inputBorder = (invalid?: boolean) => (invalid ? "border-[#b4544f] focus:border-[#b4544f]" : "border-cocoa/20 focus:border-rose");
 
 export function TextInput({ invalid, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }) {

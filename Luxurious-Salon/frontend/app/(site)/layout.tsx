@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, Playfair_Display } from "next/font/google";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
+import { InstallAppPrompt } from "@/components/site/InstallAppPrompt";
+import { MobileTabBar } from "@/components/site/MobileTabBar";
 import { HERO_IMAGES } from "@/lib/content";
 import { SALON, SITE_URL } from "@/lib/salon";
 import "@/styles/site.css";
@@ -41,10 +43,23 @@ export const metadata: Metadata = {
     images: [{ url: HERO_IMAGES.main.src, alt: HERO_IMAGES.main.alt }],
   },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  // Home-screen install on iPhone/iPad: opens full-screen with the salon's name and icon.
+  appleWebApp: { capable: true, title: SALON.name, statusBarStyle: "default" },
+  // Older iOS versions only read the Apple-prefixed tag, so send both.
+  other: { "apple-mobile-web-app-capable": "yes" },
+  icons: {
+    icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  formatDetection: { telephone: true, email: false, address: false },
 };
 
 export const viewport: Viewport = {
   themeColor: "#F7EDE8",
+  width: "device-width",
+  initialScale: 1,
+  // Lets the page draw under the phone's notch and gesture bar; CSS adds safe-area padding.
+  viewportFit: "cover",
 };
 
 export default function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -61,6 +76,8 @@ export default function SiteLayout({ children }: Readonly<{ children: React.Reac
         <Header />
         {children}
         <Footer />
+        <MobileTabBar />
+        <InstallAppPrompt />
       </body>
     </html>
   );

@@ -64,6 +64,15 @@ dialog.admin-modal::backdrop {
   backdrop-filter: blur(2px);
 }
 
+/* Phone app feel: no browser bounce or pull-to-refresh, no tap flash, no double-tap zoom delay. */
+html {
+  overscroll-behavior-y: none;
+}
+a, button, input, select, textarea, label, summary {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
