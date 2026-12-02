@@ -1,7 +1,6 @@
-// The one place the browser talks to the backend.
-// Requests go to /api/... on this website; next.config.ts forwards them to the NestJS backend,
-// so the admin login cookie stays first-party. Every change (POST/PATCH/DELETE) automatically
-// carries the CSRF security token.
+// The one place the browser talks to the server.
+// Requests go to /api/... on this same website, handled by the route handlers in app/api/.
+// Every change (POST/PATCH/DELETE) automatically carries the CSRF security token.
 
 export class ApiError extends Error {
   constructor(

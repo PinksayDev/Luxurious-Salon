@@ -9,9 +9,50 @@ import type {
   Paginated,
   Session,
 } from "@/types/admin";
-import { api } from "./api";
+import { api, ApiError } from "./api";
 
 // One function per admin API endpoint (see docs/api.md).
+
+interface UploadSignature {
+  uploadUrl: string;
+  apiKey: string;
+  timestamp: number;
+  signature: string;
+  folder: string;
+  allowedFormats: string;
+}
+
+/**
+ * Uploads one photo straight to Cloudinary, using a signed permission from our server.
+ * The photo never passes through the website's server (so large photos are fine).
+ * Returns the photo's Cloudinary ID, which the server then checks and saves.
+ */
+async function uploadPhoto(file: File, purpose: "services" | "gallery"): Promise<string> {
+  const signed = await api<UploadSignature>("/admin/uploads/signature", { method: "POST", body: { purpose } });
+
+  const form = new FormData();
+  form.append("file", file);
+  form.append("api_key", signed.apiKey);
+  form.append("timestamp", String(signed.timestamp));
+  form.append("signature", signed.signature);
+  form.append("folder", signed.folder);
+  form.append("allowed_formats", signed.allowedFormats);
+  form.append("unique_filename", "true");
+  form.append("overwrite", "false");
+
+  let response: Response;
+  try {
+    response = await fetch(signed.uploadUrl, { method: "POST", body: form });
+  } catch {
+    throw new ApiError(0, "The photo could not be uploaded. Check your internet connection and try again.", { image: ["The photo could not be uploaded."] });
+  }
+  const json = (await response.json().catch(() => null)) as { public_id?: string; error?: { message?: string } } | null;
+  if (!response.ok || !json?.public_id) {
+    const message = json?.error?.message ?? "The photo could not be uploaded. Please try again.";
+    throw new ApiError(response.status, message, { image: [message] });
+  }
+  return json.public_id;
+}
 
 const query = (params: Record<string, string | number | undefined | null>) => {
   const search = new URLSearchParams();
@@ -81,10 +122,9 @@ export const servicesApi = {
   create: (input: ServiceInput) => api<AdminService>("/admin/services", { method: "POST", body: stripNulls(input) }),
   update: (id: string, input: Partial<ServiceInput>) =>
     api<AdminService>(`/admin/services/${encodeURIComponent(id)}`, { method: "PATCH", body: input }),
-  uploadImage: (id: string, file: File) => {
-    const form = new FormData();
-    form.append("image", file);
-    return api<AdminService>(`/admin/services/${encodeURIComponent(id)}/image`, { method: "POST", form });
+  uploadImage: async (id: string, file: File) => {
+    const publicId = await uploadPhoto(file, "services");
+    return api<AdminService>(`/admin/services/${encodeURIComponent(id)}/image`, { method: "POST", body: { publicId } });
   },
   remove: (id: string) => api<{ deleted: boolean }>(`/admin/services/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };
@@ -99,21 +139,24 @@ export interface GalleryInput {
 
 export const galleryApi = {
   list: () => api<AdminGalleryImage[]>("/admin/gallery"),
-  upload: (file: File, input: GalleryInput) => {
-    const form = new FormData();
-    form.append("image", file);
-    form.append("title", input.title);
-    form.append("altText", input.altText);
-    if (input.description) form.append("description", input.description);
-    form.append("isVisible", String(input.isVisible));
-    return api<AdminGalleryImage>("/admin/gallery", { method: "POST", form });
+  upload: async (file: File, input: GalleryInput) => {
+    const publicId = await uploadPhoto(file, "gallery");
+    return api<AdminGalleryImage>("/admin/gallery", {
+      method: "POST",
+      body: {
+        publicId,
+        title: input.title,
+        altText: input.altText,
+        ...(input.description ? { description: input.description } : {}),
+        isVisible: input.isVisible,
+      },
+    });
   },
   update: (id: string, input: Omit<Partial<GalleryInput>, "description"> & { description?: string | null }) =>
     api<AdminGalleryImage>(`/admin/gallery/${encodeURIComponent(id)}`, { method: "PATCH", body: input }),
-  replaceImage: (id: string, file: File) => {
-    const form = new FormData();
-    form.append("image", file);
-    return api<AdminGalleryImage>(`/admin/gallery/${encodeURIComponent(id)}/image`, { method: "POST", form });
+  replaceImage: async (id: string, file: File) => {
+    const publicId = await uploadPhoto(file, "gallery");
+    return api<AdminGalleryImage>(`/admin/gallery/${encodeURIComponent(id)}/image`, { method: "POST", body: { publicId } });
   },
   remove: (id: string) => api<{ deleted: boolean }>(`/admin/gallery/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };

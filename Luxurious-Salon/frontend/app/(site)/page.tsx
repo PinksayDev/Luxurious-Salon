@@ -9,28 +9,21 @@ import { Hero } from "@/components/site/Hero";
 import { Services } from "@/components/site/Services";
 import { Testimonials } from "@/components/site/Testimonials";
 import { FEATURED_TREATMENTS, GALLERY_IMAGES, SERVICES, TESTIMONIALS, TIME_SLOTS } from "@/lib/content";
+import { listVisibleGallery } from "@/lib/server/gallery";
+import { getGoogleReviews } from "@/lib/server/reviews";
+import { listActiveServices } from "@/lib/server/services";
 import type { GoogleReviewsData, PublicGalleryImage, PublicService, GalleryImage, SalonService } from "@/types/content";
 
-async function loadPublicContent() {
-  const baseUrl = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:3002").replace(/\/+$/, "");
+// The homepage reads the salon's content on every visit, so changes made in the admin panel show up at once.
+export const dynamic = "force-dynamic";
 
+async function loadPublicContent() {
+  // Read straight from the database and Google (on the server), so no separate backend is needed.
+  // If one of them fails, the website shows its built-in content for that section instead.
   const [servicesResult, galleryResult, reviewsResult] = await Promise.allSettled([
-    fetch(`${baseUrl}/api/services`, { cache: "no-store" }).then(async (response) => {
-      if (!response.ok) throw new Error("Services unavailable");
-      const json = await response.json();
-      return json.data as PublicService[];
-    }),
-    fetch(`${baseUrl}/api/gallery`, { cache: "no-store" }).then(async (response) => {
-      if (!response.ok) throw new Error("Gallery unavailable");
-      const json = await response.json();
-      return json.data as PublicGalleryImage[];
-    }),
-    // Google reviews come through our backend, which holds the API key and caches Google's answer.
-    fetch(`${baseUrl}/api/reviews`, { cache: "no-store", signal: AbortSignal.timeout(10_000) }).then(async (response) => {
-      if (!response.ok) throw new Error("Reviews unavailable");
-      const json = await response.json();
-      return json.data as GoogleReviewsData;
-    }),
+    listActiveServices() as Promise<PublicService[]>,
+    listVisibleGallery() as Promise<PublicGalleryImage[]>,
+    getGoogleReviews() as Promise<GoogleReviewsData>,
   ]);
 
   const apiServices = servicesResult.status === "fulfilled" ? servicesResult.value : null;

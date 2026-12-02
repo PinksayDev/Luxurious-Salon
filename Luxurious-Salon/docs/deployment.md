@@ -2,16 +2,9 @@
 
 Written for: you, deploying the salon website for the first time.
 
-The live site uses four services:
+The whole site — public pages, admin panel and the booking/admin API — is **one Next.js project** in the `frontend/` folder. It is deployed to **Vercel** and uses **Neon** (database) and **Cloudinary** (photos). There is no separate backend service.
 
-| Part | Service | Settings folder |
-| --- | --- | --- |
-| Website (frontend) | Vercel | `frontend/` |
-| API (backend) | Render | `backend/` |
-| Database | Neon (PostgreSQL) | — |
-| Photos | Cloudinary | — |
-
-Deploy in this order: **Neon → Render → Vercel**, because each step needs the address from the one before it. Keep the values you collect in a private note, not in the code.
+Deploy in this order: **Neon → Cloudinary → Vercel**.
 
 ---
 
@@ -21,37 +14,33 @@ Deploy in this order: **Neon → Render → Vercel**, because each step needs th
 - [ ] Copy **two** connection strings from the dashboard:
   - [ ] **Pooled** (hostname contains `-pooler`) → will be `DATABASE_URL`, ending in `?sslmode=verify-full`
   - [ ] **Direct** (hostname without `-pooler`) → will be `DIRECT_URL`, ending in `?sslmode=require`
+- [ ] Create the tables in Neon once, without changing your local settings. In PowerShell, inside `frontend/`:
+
+  ```powershell
+  $env:DIRECT_URL = "<the Neon direct string>"
+  npm run prisma:deploy
+  ```
+
+  Your `.env.local` keeps pointing at the local database for development. The Neon string lives only in Vercel and in this one command.
 
 ## 2. Cloudinary (photos)
 
 - [ ] Open the Cloudinary dashboard → Settings → API Keys.
 - [ ] Note: **Cloud name**, **API key**, **API secret**.
 
-## 3. Render (backend API)
+## 3. Vercel (website + admin + API)
 
-Create a **Web Service** from your GitHub repository.
-
-| Setting | Value |
-| --- | --- |
-| Root directory | `backend` |
-| Runtime | Node |
-| Node version | 22 (set `NODE_VERSION=22` if Render asks) |
-| Build command | `npm install && npm run build` |
-| Start command | `npm run prisma:deploy && npm run start` |
-| Health check path | `/api/health` |
-| Instance type | Free (to test) — see the note below |
-
-Environment variables (Render → Environment):
+- [ ] Import the GitHub repository in Vercel.
+- [ ] Set **Root Directory** to `frontend`. The framework (Next.js) is detected automatically.
+- [ ] Environment variables (Vercel → Settings → Environment Variables):
 
 | Variable | Value |
 | --- | --- |
-| `NODE_ENV` | `production` |
+| `NEXT_PUBLIC_SITE_URL` | your Vercel address, for example `https://your-site.vercel.app` |
 | `DATABASE_URL` | Neon **pooled** string (from step 1) |
 | `DIRECT_URL` | Neon **direct** string (from step 1) |
-| `CORS_ORIGINS` | your Vercel address, for example `https://your-site.vercel.app` (no trailing slash) |
-| `COOKIE_SECURE` | `true` |
-| `TRUST_PROXY_HOPS` | `2` |
 | `CSRF_SECRET` | a random string of 32+ characters (see the command below) |
+| `COOKIE_SECURE` | `true` |
 | `SESSION_TTL_HOURS` | `8` |
 | `SALON_TIMEZONE` | `Asia/Kolkata` |
 | `CLOUDINARY_CLOUD_NAME` | from step 2 |
@@ -67,34 +56,28 @@ Generate `CSRF_SECRET` on your PC with:
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-- [ ] Deploy. The first deploy creates the database tables automatically (`prisma:deploy` in the start command).
-- [ ] Open `https://<your-render-address>/api/health` in a browser. It should show a success response.
-- [ ] Copy the Render address — you need it for Vercel.
+- [ ] Deploy. The build command (`prisma generate && next build`) runs automatically.
+- [ ] Open `https://<your-vercel-address>/api/health`. It should show `{"success":true,"data":{"status":"ok"}}`.
+- [ ] Open the Vercel address and check the homepage loads, the services and gallery show, and a test booking appears in the admin panel.
 
-**Free tier note:** Render's free plan sleeps after 15 minutes without visitors. The first request after that can take 30–60 seconds. Upgrade to a paid instance before you take real bookings.
+**Database tables:** run `npm run prisma:deploy` once against Neon (step 1) so the tables exist before the first visit.
 
-**After the first deploy:** open the Render **Shell** and create the admin account:
+## 4. Create the admin account
 
-```bash
-npm run seed:admin
-```
-
-Do **not** run `npm run seed:samples` on the live database; it adds fake bookings.
-
-## 4. Vercel (website)
-
-- [ ] Import the GitHub repository in Vercel.
-- [ ] Set **Root Directory** to `frontend`. The framework (Next.js) is detected automatically.
-- [ ] Environment variables (Vercel → Settings → Environment Variables):
+The simplest way is the environment login. Add these two variables in Vercel (same names as in `frontend/.env.example`):
 
 | Variable | Value |
 | --- | --- |
-| `NEXT_PUBLIC_API_URL` | your Render address, for example `https://luxurious-api.onrender.com` (no trailing slash) |
-| `NEXT_PUBLIC_SITE_URL` | your Vercel address, for example `https://your-site.vercel.app` |
+| `ADMIN_USERNAME` | the owner's email, for example `pinksay.dev@gmail.com` |
+| `ADMIN_PASSWORD` | a strong password (12+ characters, letters and numbers) |
 
-- [ ] Deploy.
-- [ ] **If you change `NEXT_PUBLIC_API_URL` later, redeploy** — it is fixed into the website at build time.
-- [ ] Open the Vercel address and check the homepage loads, the services and gallery show, and a test booking appears in the admin panel.
+Then sign in at `/admin/login` with those values. The owner account is created in Neon automatically the first time it signs in.
+
+Alternatives: the first visit to `/admin/setup` creates an owner account (only while no admin exists), or run `npm run seed:admin` from `frontend/` with the Neon strings in `.env.local`.
+
+**Keep the environment password secret.** It is never stored in the code, and anyone with access to the Vercel settings can read it. Change it there if it is ever exposed; the old password stops working on the next deploy.
+
+Do **not** run `npm run seed:samples` on the live database; it adds fake bookings.
 
 ## 5. Final checks
 
@@ -104,8 +87,14 @@ Do **not** run `npm run seed:samples` on the live database; it adds fake booking
 - [ ] Open the site on a phone and try "Add to Home Screen".
 - [ ] Remove any test bookings or sample customers before going live (admin panel → Appointments and Customers).
 
+## Limits to know about
+
+- **Vercel Hobby is for non-commercial use.** A paying salon should use Vercel Pro or Cloudflare Pages / Netlify (see the hosting notes).
+- **Login attempt limits are per server instance.** Vercel can run several instances, so the limits are a speed bump, not a hard guarantee. Add a shared store (Upstash Redis, free tier) if you need strict limits.
+- **Photo uploads** need the three Cloudinary values; without them the admin panel shows "Photo uploads are not set up yet".
+
 ## Never do
 
-- Never commit `.env` files. Only the `.env.example` templates belong in Git.
+- Never commit `.env` or `.env.local` files. Only the `.env.example` templates belong in Git.
 - Never reuse the local database password for Neon.
 - Never run `seed:samples` on the live database.
