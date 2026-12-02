@@ -14,7 +14,7 @@ export function Hero() {
           </h1>
           <p className="hero-lead">
             Step into a world of beauty, relaxation and elegance.
-Enjoy thoughtful care that helps you look beautiful and feel confident.
+Enjoy thoughtful care that helps you look beautiful and feel confident...
           </p>
           <div className="hero-actions">
             <a className="btn btn-primary" href="#booking">
