@@ -1,7 +1,12 @@
 # API reference
 
-All addresses start with `/api`. Locally the backend runs at `http://localhost:3002/api`;
-the website reaches it through its own address (`/api/...` is forwarded by Next.js).
+All addresses start with `/api`. The API is part of the website itself (route handlers in
+`frontend/app/api/`), so locally it runs at `http://localhost:3000/api`, and in production at your
+website's address. There is no separate backend.
+
+**Photo uploads:** the admin panel first asks `POST /api/admin/uploads/signature` with `{ "purpose": "services" | "gallery" }`,
+uploads the photo straight to Cloudinary using the returned signature, and then sends the returned
+`public_id` to the photo endpoints below as `{ "publicId": "..." }` (JSON, not a file upload).
 
 ## Response format
 
@@ -96,10 +101,11 @@ salon confirms it; nothing is confirmed automatically.
 | GET | `/api/admin/services/:id` | One service |
 | POST | `/api/admin/services` | Add: `{ name, category, description, price?, durationMinutes?, imageUrl?, imageAlt?, isActive?, sortOrder? }` |
 | PATCH | `/api/admin/services/:id` | Edit any field; `null` clears price / duration / image; `isActive: false` hides it from the website |
-| POST | `/api/admin/services/:id/image` | Upload photo — multipart field `image` (JPEG/PNG/WebP, max 5 MB) |
+| POST | `/api/admin/uploads/signature` | `{ purpose }` → signed upload permission for Cloudinary (see above) |
+| POST | `/api/admin/services/:id/image` | Attach a photo: `{ publicId }` (JPEG/PNG/WebP, max 5 MB) |
 | DELETE | `/api/admin/services/:id` | Delete (OWNER only). Past appointments keep the service name |
 | GET | `/api/admin/gallery` | All photos (incl. hidden) |
-| POST | `/api/admin/gallery` | Upload — multipart: `image` + `title`, `altText`, `description?`, `isVisible?`, `sortOrder?` |
+| POST | `/api/admin/gallery` | Save a photo: `{ publicId, title, altText, description?, isVisible?, sortOrder? }` |
 | PATCH | `/api/admin/gallery/:id` | Edit title / description / alt text / visibility / order |
-| POST | `/api/admin/gallery/:id/image` | Replace the photo file |
+| POST | `/api/admin/gallery/:id/image` | Replace the photo file: `{ publicId }` |
 | DELETE | `/api/admin/gallery/:id` | Delete (OWNER only) — also removed from Cloudinary |

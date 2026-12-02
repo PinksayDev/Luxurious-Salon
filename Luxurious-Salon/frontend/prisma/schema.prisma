@@ -1,0 +1,148 @@
+// =============================================================
+// Luxrious Look Salon — database schema (initial draft)
+// Reviewed and migrated to Neon in Phase 5. Nothing is created
+// in a database until you run a migration.
+// =============================================================
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../lib/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+// The connection address lives in prisma.config.ts (migrations) and in
+// the app's Prisma service (runtime) — never in this file.
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Enums ----------
+
+enum AdminRole {
+  OWNER
+  STAFF
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+// ---------- Admin users & login sessions ----------
+
+model Admin {
+  id           String    @id @default(cuid())
+  email        String    @unique @db.VarChar(254)
+  name         String    @db.VarChar(120)
+  passwordHash String // Argon2 hash — never the real password
+  role         AdminRole @default(OWNER)
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  sessions Session[]
+
+  @@map("admins")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique // hash of the cookie token; the token itself is never stored
+  adminId   String
+  expiresAt DateTime
+  ipAddress String?  @db.VarChar(64)
+  userAgent String?  @db.VarChar(512)
+  createdAt DateTime @default(now())
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+// ---------- Customers & appointments ----------
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String   @db.VarChar(120)
+  phone     String   @unique @db.VarChar(20) // stored in one consistent format
+  email     String?  @db.VarChar(254)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  appointments Appointment[]
+
+  @@index([name])
+  @@index([email])
+  @@map("customers")
+}
+
+model Appointment {
+  id              String            @id @default(cuid())
+  customerId      String
+  serviceId       String?
+  serviceName     String            @db.VarChar(120) // copy kept even if the service is later renamed or deleted
+  preferredDate   DateTime          @db.Date
+  preferredTime   String            @db.VarChar(60) // time slot, e.g. "Morning (10am – 12pm)"
+  notes           String?           @db.VarChar(1000)
+  status          AppointmentStatus @default(PENDING)
+  adminNote       String?           @db.VarChar(1000)
+  statusChangedAt DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  service  Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([preferredDate])
+  @@index([createdAt])
+  @@index([customerId])
+  @@map("appointments")
+}
+
+// ---------- Website content ----------
+
+model Service {
+  id              String   @id @default(cuid())
+  slug            String   @unique @db.VarChar(80)
+  name            String   @db.VarChar(120)
+  category        String   @db.VarChar(40) // shown on cards, e.g. "Hair"
+  description     String   @db.VarChar(500)
+  price           Decimal? @db.Decimal(10, 2) // stored for admin use; hidden on the public site
+  durationMinutes Int?
+  imageUrl        String?
+  imagePublicId   String? // Cloudinary ID, used to replace/delete the image
+  imageAlt        String?  @db.VarChar(200)
+  isActive        Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  appointments Appointment[]
+
+  @@index([isActive, sortOrder])
+  @@map("services")
+}
+
+model GalleryImage {
+  id            String   @id @default(cuid())
+  title         String   @db.VarChar(120)
+  description   String?  @db.VarChar(500)
+  altText       String   @db.VarChar(200)
+  imageUrl      String
+  imagePublicId String? // Cloudinary ID; empty for the original built-in photos
+  width         Int? // original pixel size — lets the website keep the photo's proportions
+  height        Int?
+  isVisible     Boolean  @default(true)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([isVisible, sortOrder])
+  @@map("gallery_images")
+}

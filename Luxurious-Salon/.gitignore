@@ -15,6 +15,7 @@ next-env.d.ts
 
 # ---- Generated Prisma client ----
 backend/src/generated/
+frontend/lib/generated/
 
 # ---- Hosting / tooling ----
 .vercel/
