@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 /** POST /api/auth/setup — creates the first and only public administrator. */
 export function POST(request: Request) {
   return handle(async () => {
-    enforceRateLimit(`setup:${clientIp(request)}`, 5, 15 * MINUTE);
+    await enforceRateLimit(`setup:${clientIp(request)}`, 5, 15 * MINUTE);
     const input = setupSchema.parse(await readJson(request));
     return ok(await setupInitialAdmin(input), 201);
   });

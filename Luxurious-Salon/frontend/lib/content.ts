@@ -14,7 +14,7 @@ export const SERVICES: SalonService[] = [
     category: "Hair",
     description: "Precision cuts, color and blowouts designed around your texture and lifestyle.",
     bookingName: "Hair styling",
-    image: { src: "/images/hair-color-burgundy.png", alt: "", width: 765, height: 1020 },
+    image: { src: "/images/hair-color-burgundy.webp", alt: "", width: 765, height: 1020 },
   },
   {
     slug: "hair-spa",
@@ -64,7 +64,7 @@ export const FEATURED_TREATMENTS: FeaturedTreatment[] = [
     duration: "45 min",
     description: "Wash, treatment and a glossy, lasting blow-dry finished by hand.",
     bookingName: "Hair Styling",
-    image: { src: "/images/signature-blowout.png", alt: "Stylist giving a guest a blowout in the salon", width: 768, height: 1022 },
+    image: { src: "/images/signature-blowout.webp", alt: "Stylist giving a guest a blowout in the salon", width: 768, height: 1022 },
   },
   {
     name: "The Soft-Glow Facial",
@@ -105,20 +105,20 @@ export const TIME_SLOTS = [
 ] as const;
 
 export const HERO_IMAGES = {
-  main: { src: "/images/salon-reception.png", alt: "Warm, elegant reception area at Luxurious Looks Salon", width: 768, height: 1024 },
-  inset: { src: "/images/salon-lobby-guest.png", alt: "Smiling guest seated in the bright, elegant salon lobby", width: 1086, height: 1448 },
+  main: { src: "/images/salon-reception.webp", alt: "Warm, elegant reception area at Luxurious Looks Salon", width: 768, height: 1024 },
+  inset: { src: "/images/salon-lobby-guest.webp", alt: "Smiling guest seated in the bright, elegant salon lobby", width: 1086, height: 1448 },
 };
 
 // The single photograph in the About section — a real view of the salon interior.
 export const ABOUT_IMAGE = {
-  src: "/images/about-lounge-portrait.png",
+  src: "/images/about-lounge-portrait.webp",
   alt: "A guest seated in the salon lounge beside large windows",
   width: 768,
   height: 1024,
 };
 export const BANNER_IMAGE = { src: unsplash("photo-1544161515-4ab6ce6db874", 2000), alt: "", width: 2000, height: 1333 };
 export const CONTACT_IMAGE = {
-  src: "/images/contact-salon-interior.png",
+  src: "/images/contact-salon-interior.webp",
   alt: "Salon styling stations beside arched mirrors and a large front window",
   width: 783,
   height: 587,

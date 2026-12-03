@@ -6,8 +6,13 @@ import { useApiData } from "@/hooks/useApiData";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { formatDate, formatDateTime, formatPhone } from "@/lib/admin/format";
 import { customersApi } from "@/services/admin-api";
-import { MailIcon, PhoneIcon, SearchIcon } from "../Icons";
+import { ApiError } from "@/services/api";
+import { useAuth } from "../AuthProvider";
+import { ConfirmDialog } from "../ConfirmDialog";
+import { CustomerFormModal } from "../CustomerFormModal";
+import { EditIcon, MailIcon, PhoneIcon, PlusIcon, SearchIcon, TrashIcon } from "../Icons";
 import { Modal } from "../Modal";
+import { useToast } from "../Toast";
 import { Button, Card, EmptyState, ErrorState, LoadingState, PageHeader, Pagination, Spinner, StatusBadge, TextInput } from "../ui";
 
 const PAGE_SIZE = 20;
@@ -17,6 +22,7 @@ export function CustomersView() {
   const q = useDebouncedValue(search.trim());
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
 
   useEffect(() => setPage(1), [q]);
 
@@ -24,7 +30,15 @@ export function CustomersView() {
 
   return (
     <>
-      <PageHeader title="Customers" description="Everyone who has requested an appointment. Guests are matched by phone number." />
+      <PageHeader
+        title="Customers"
+        description="Every guest, from website bookings or added here. Guests are matched by phone number."
+        actions={
+          <Button icon={<PlusIcon className="size-4.5" />} onClick={() => setAddOpen(true)}>
+            Add customer
+          </Button>
+        }
+      />
 
       <Card className="mb-5 p-4">
         <div className="relative">
@@ -111,21 +125,74 @@ export function CustomersView() {
         )}
       </Card>
 
-      <CustomerDetailModal customerId={openId} onClose={() => setOpenId(null)} />
+      <CustomerDetailModal customerId={openId} onClose={() => setOpenId(null)} onChanged={reload} />
+
+      <CustomerFormModal
+        open={addOpen}
+        customer={null}
+        onClose={() => setAddOpen(false)}
+        onSaved={(created) => {
+          reload();
+          setOpenId(created.id);
+        }}
+      />
     </>
   );
 }
 
-function CustomerDetailModal({ customerId, onClose }: { customerId: string | null; onClose: () => void }) {
-  const { data, error, loading } = useApiData(() => (customerId ? customersApi.get(customerId) : Promise.resolve(null)), [customerId]);
+function CustomerDetailModal({ customerId, onClose, onChanged }: { customerId: string | null; onClose: () => void; onChanged: () => void }) {
+  const toast = useToast();
+  const { isOwner } = useAuth();
+  const { data, error, loading, setData } = useApiData(() => (customerId ? customersApi.get(customerId) : Promise.resolve(null)), [customerId]);
   const customer = data && data.id === customerId ? data : null;
+  const [editOpen, setEditOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const deleteCustomer = async () => {
+    if (!customer) return;
+    setDeleting(true);
+    try {
+      const result = await customersApi.remove(customer.id);
+      toast(
+        result.appointmentsDeleted
+          ? `${customer.name} and ${result.appointmentsDeleted} appointment${result.appointmentsDeleted === 1 ? "" : "s"} deleted.`
+          : `${customer.name} deleted.`,
+      );
+      setConfirmDelete(false);
+      onChanged();
+      onClose();
+    } catch (err) {
+      toast(err instanceof ApiError ? err.message : "The customer couldn't be deleted.", "error");
+      setConfirmDelete(false);
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   return (
+    <>
     <Modal open={!!customerId} onClose={onClose} title={customer?.name ?? "Customer"} description={customer ? `Guest since ${formatDate(customer.createdAt.slice(0, 10))}` : undefined} size="lg">
       {error && <ErrorState message={error.message} />}
       {loading && !customer && <LoadingState />}
       {customer && (
         <div className="space-y-6">
+          <div className="flex justify-end gap-1">
+            <Button variant="ghost" size="sm" icon={<EditIcon className="size-4" />} onClick={() => setEditOpen(true)}>
+              Edit
+            </Button>
+            {isOwner && (
+              <Button variant="ghost" size="sm" className="text-[#8a3833]" icon={<TrashIcon className="size-4" />} onClick={() => setConfirmDelete(true)}>
+                Delete
+              </Button>
+            )}
+          </div>
+          {customer.notes && (
+            <div className="rounded-xl bg-cream/60 px-4 py-3">
+              <p className="text-xs font-semibold tracking-[0.14em] text-cocoa/55 uppercase">Private notes</p>
+              <p className="mt-1 text-[15px] whitespace-pre-line text-cocoa/85">{customer.notes}</p>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             <a href={`tel:${customer.phone}`} className="inline-flex items-center gap-1.5 rounded-full border border-cocoa/20 px-3 py-1.5 text-sm hover:bg-cream">
               <PhoneIcon className="size-4" /> {formatPhone(customer.phone)}
@@ -162,9 +229,35 @@ function CustomerDetailModal({ customerId, onClose }: { customerId: string | nul
                 </li>
               ))}
             </ol>
+            {customer.appointments.length === 0 && <p className="text-sm text-cocoa/60">No appointments yet.</p>}
           </div>
         </div>
       )}
     </Modal>
+
+    <CustomerFormModal
+      open={editOpen}
+      customer={customer}
+      onClose={() => setEditOpen(false)}
+      onSaved={(saved) => {
+        setData(() => saved);
+        onChanged();
+      }}
+    />
+
+    <ConfirmDialog
+      open={confirmDelete}
+      title={`Delete ${customer?.name ?? "this customer"}?`}
+      message={
+        customer && customer.appointments.length > 0
+          ? `This also permanently deletes their ${customer.appointments.length} appointment${customer.appointments.length === 1 ? "" : "s"}. This can't be undone.`
+          : "This can't be undone."
+      }
+      confirmLabel="Delete customer"
+      busy={deleting}
+      onConfirm={deleteCustomer}
+      onCancel={() => setConfirmDelete(false)}
+    />
+    </>
   );
 }

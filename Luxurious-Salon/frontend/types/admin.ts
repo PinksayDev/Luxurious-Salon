@@ -52,6 +52,7 @@ export interface CustomerListItem extends CustomerSummary {
 }
 
 export interface CustomerDetail extends CustomerSummary {
+  notes: string | null;
   createdAt: string;
   updatedAt: string;
   appointments: Appointment[];
@@ -106,4 +107,38 @@ export interface DashboardSummary {
   weeklyRequests: { weekStart: string; requests: number }[];
   generatedAt: string;
   today: string;
+}
+
+/** An admin panel login, as the owner sees it on the Staff page. */
+export interface AdminAccount {
+  id: string;
+  name: string;
+  email: string;
+  role: AdminRole;
+  isActive: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+  isYou: boolean;
+  /** The main owner login (password kept in the server settings) — can't be edited. */
+  isProtected: boolean;
+}
+
+export interface AdminReview {
+  id: string;
+  authorName: string;
+  rating: number;
+  text: string;
+  reviewDate: string | null; // YYYY-MM-DD
+  photoUrl: string | null;
+  isVisible: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReviewSettings {
+  rating: number | null;
+  totalReviews: number | null;
+  googleMapsUrl: string | null;
+  writeReviewUrl: string | null;
 }

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 /** GET /api/auth/setup-status — reports whether the one-time first-admin setup is still open. */
 export function GET(request: Request) {
   return handle(async () => {
-    enforceRateLimit(`setup-status:${clientIp(request)}`, 30, MINUTE);
+    await enforceRateLimit(`setup-status:${clientIp(request)}`, 30, MINUTE);
     return ok({ available: await isInitialSetupAvailable() });
   });
 }

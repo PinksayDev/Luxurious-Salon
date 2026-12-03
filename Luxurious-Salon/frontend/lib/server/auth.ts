@@ -6,13 +6,12 @@ import { CSRF_HEADER, INITIAL_ADMIN_SETUP_LOCK_KEY, SESSION_COOKIE } from "./con
 import { settings } from "./env";
 import { HttpError } from "./http";
 import { db } from "./db";
+import { currentCount, hit, resetCount } from "./rate-limit";
 import { dummyHash, hashPassword, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, passwordProblem, verifyPassword } from "./password";
 
 const LOCKOUT_ATTEMPTS = 5;
 const LOCKOUT_WINDOW_MS = 15 * 60 * 1000;
 
-/** Wrong-password counts per email (in memory, like the rate limits). */
-const failedAttempts = new Map<string, { count: number; firstAt: number }>();
 
 export interface SessionAdmin {
   id: string;
@@ -91,7 +90,7 @@ export async function login(
   meta: { ipAddress?: string; userAgent?: string; rememberMe?: boolean },
 ): Promise<{ token: string; expiresAt: Date; context: AuthContext }> {
   const key = emailInput.trim().toLowerCase();
-  assertNotLocked(key);
+  await assertNotLocked(key);
 
   const prisma = db();
 
@@ -100,11 +99,11 @@ export async function login(
   const envAdmin = settings().envAdmin;
   if (envAdmin && key === envAdmin.email) {
     if (!sameText(password, envAdmin.password)) {
-      recordFailure(key);
+      await recordFailure(key);
       throw new HttpError(401, "Email or password is incorrect.");
     }
     const admin = await ensureEnvOwner(envAdmin.email, envAdmin.password);
-    failedAttempts.delete(key);
+    await clearFailures(key);
     return startSession(admin, meta);
   }
 
@@ -113,10 +112,10 @@ export async function login(
   const passwordOk = await verifyPassword(admin?.passwordHash ?? (await dummyHash()), password);
 
   if (!admin || !admin.isActive || !passwordOk) {
-    recordFailure(key);
+    await recordFailure(key);
     throw new HttpError(401, "Email or password is incorrect.");
   }
-  failedAttempts.delete(key);
+  await clearFailures(key);
   return startSession(admin, meta);
 }
 
@@ -266,26 +265,21 @@ export function sessionCookieOptions(expiresAt?: Date) {
 
 // ---------- Lockout after repeated wrong passwords ----------
 
-function assertNotLocked(key: string): void {
-  const entry = failedAttempts.get(key);
-  if (!entry) return;
-  if (Date.now() - entry.firstAt > LOCKOUT_WINDOW_MS) {
-    failedAttempts.delete(key);
-    return;
-  }
-  if (entry.count >= LOCKOUT_ATTEMPTS) {
+// Counted per email in the shared rate-limit table, so the lockout holds across every server.
+const failureKey = (email: string) => `login-failed:${email}`;
+
+async function assertNotLocked(email: string): Promise<void> {
+  if ((await currentCount(failureKey(email), LOCKOUT_WINDOW_MS)) >= LOCKOUT_ATTEMPTS) {
     throw new HttpError(429, "Too many unsuccessful attempts. Please wait 15 minutes and try again.");
   }
 }
 
-function recordFailure(key: string): void {
-  if (failedAttempts.size > 5000) failedAttempts.clear(); // memory safety
-  const entry = failedAttempts.get(key);
-  if (!entry || Date.now() - entry.firstAt > LOCKOUT_WINDOW_MS) {
-    failedAttempts.set(key, { count: 1, firstAt: Date.now() });
-  } else {
-    entry.count += 1;
-  }
+async function recordFailure(email: string): Promise<void> {
+  await hit(failureKey(email), LOCKOUT_WINDOW_MS);
+}
+
+async function clearFailures(email: string): Promise<void> {
+  await resetCount(failureKey(email));
 }
 
 /** Compares two texts in constant time (hashing first, so their lengths don't leak). */

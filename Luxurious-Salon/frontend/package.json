@@ -10,6 +10,7 @@
     "postinstall": "prisma generate",
     "dev": "next dev --port 3000",
     "build": "prisma generate && next build",
+    "vercel-build": "prisma generate && prisma migrate deploy && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "prisma:generate": "prisma generate",
@@ -22,6 +23,9 @@
     "seed:admin": "tsx prisma/seed-admin.ts",
     "seed:samples": "tsx prisma/seed-sample-appointments.ts",
     "db:copy": "tsx prisma/copy-database.ts"
+  },
+  "overrides": {
+    "effect": "3.22.6"
   },
   "allowScripts": {
     "argon2@0.45.2": true,

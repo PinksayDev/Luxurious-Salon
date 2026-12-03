@@ -110,7 +110,7 @@ export function salonJsonLd() {
         url: `${SITE_URL}/`,
         telephone: SALON.phoneDisplay.replace(/\s/g, ""),
         email: SALON.email,
-        image: [`${SITE_URL}/images/salon-reception.png`, `${SITE_URL}/images/about-styling-stations.png`, `${SITE_URL}/images/contact-salon-interior.png`],
+        image: [`${SITE_URL}/images/salon-reception.webp`, `${SITE_URL}/images/about-styling-stations.webp`, `${SITE_URL}/images/contact-salon-interior.webp`],
         logo: `${SITE_URL}/icons/icon-512.png`,
         priceRange: "₹₹",
         currenciesAccepted: "INR",

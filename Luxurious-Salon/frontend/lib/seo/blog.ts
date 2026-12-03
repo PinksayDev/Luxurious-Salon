@@ -79,7 +79,7 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
     services: ["keratin-treatment-in-baner", "hair-treatments-in-baner", "hair-spa-in-baner"],
-    image: { src: "/images/about-styling-stations.png", alt: "Styling stations at Luxurious Looks Salon in Baner", width: 768, height: 1024 },
+    image: { src: "/images/about-styling-stations.webp", alt: "Styling stations at Luxurious Looks Salon in Baner", width: 768, height: 1024 },
   },
   {
     slug: "pre-bridal-beauty-timeline",
@@ -211,7 +211,7 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
     services: ["mens-grooming-in-baner", "haircut-in-baner", "facial-in-baner", "hair-spa-in-baner"],
-    image: { src: "/images/salon-reception.png", alt: "Reception area at Luxurious Looks Salon in Baner", width: 768, height: 1024 },
+    image: { src: "/images/salon-reception.webp", alt: "Reception area at Luxurious Looks Salon in Baner", width: 768, height: 1024 },
   },
   {
     slug: "monsoon-hair-and-skin-care-pune",
@@ -293,7 +293,7 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
     services: ["hair-colour-in-baner", "hair-highlights-balayage-in-baner", "hair-treatments-in-baner"],
-    image: { src: "/images/hair-color-burgundy.png", alt: "Rich burgundy hair colour finished at the salon", width: 765, height: 1020 },
+    image: { src: "/images/hair-color-burgundy.webp", alt: "Rich burgundy hair colour finished at the salon", width: 765, height: 1020 },
   },
   {
     slug: "which-wax-is-best",
@@ -370,7 +370,7 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
     services: ["haircut-in-baner", "facial-in-baner", "mens-grooming-in-baner", "bridal-makeup-in-baner"],
-    image: { src: "/images/salon-lobby-guest.png", alt: "Guest seated in the bright salon lobby at Luxurious Looks, Baner", width: 1086, height: 1448 },
+    image: { src: "/images/salon-lobby-guest.webp", alt: "Guest seated in the bright salon lobby at Luxurious Looks, Baner", width: 1086, height: 1448 },
   },
 ];
 

@@ -41,6 +41,7 @@ export function BookingForm({ serviceOptions, timeSlots }: BookingFormProps) {
   const [submitting, setSubmitting] = useState(false);
   // A ref (not just state) so a fast double-click can't start a second request before re-render.
   const submittingRef = useRef(false);
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
   const formRef = useRef<HTMLFormElement>(null);
   const visible = useInView(formRef);
@@ -117,6 +118,7 @@ export function BookingForm({ serviceOptions, timeSlots }: BookingFormProps) {
           date: allValues.date,
           time: allValues.time,
           notes: allValues.notes || undefined,
+          website: honeypotRef.current?.value || undefined,
         },
       });
       const firstName = allValues.name.trim().split(" ")[0];
@@ -232,6 +234,12 @@ export function BookingForm({ serviceOptions, timeSlots }: BookingFormProps) {
           </label>
           <textarea rows={3} {...fieldProps("notes")}></textarea>
         </div>
+      </div>
+
+      {/* Spam trap: hidden from people (and screen readers); automated spam bots fill it in. */}
+      <div className="hp-field" aria-hidden="true">
+        <label htmlFor="booking-website">Leave this empty</label>
+        <input id="booking-website" name="website" type="text" tabIndex={-1} autoComplete="off" ref={honeypotRef} />
       </div>
 
       <button className="btn btn-primary btn-block" type="submit" disabled={submitting} aria-busy={submitting}>

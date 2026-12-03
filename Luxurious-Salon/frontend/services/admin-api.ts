@@ -1,6 +1,10 @@
 import type {
+  AdminAccount,
   AdminGalleryImage,
+  AdminReview,
+  AdminRole,
   AdminService,
+  ReviewSettings,
   Appointment,
   AppointmentStatus,
   CustomerDetail,
@@ -97,12 +101,84 @@ export const appointmentsApi = {
     api<Appointment>(`/admin/appointments/${encodeURIComponent(id)}/status`, { method: "PATCH", body: { status, adminNote } }),
   saveNote: (id: string, adminNote: string) =>
     api<Appointment>(`/admin/appointments/${encodeURIComponent(id)}`, { method: "PATCH", body: { adminNote } }),
+  create: (input: NewAppointmentInput) => api<Appointment>("/admin/appointments", { method: "POST", body: input }),
+  update: (id: string, input: AppointmentUpdateInput) =>
+    api<Appointment>(`/admin/appointments/${encodeURIComponent(id)}`, { method: "PATCH", body: input }),
+  remove: (id: string) => api<{ deleted: boolean }>(`/admin/appointments/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };
+
+export interface NewAppointmentInput {
+  name: string;
+  phone: string;
+  email?: string | null;
+  serviceId: string;
+  date: string;
+  time: string;
+  notes?: string;
+  adminNote?: string;
+  status?: AppointmentStatus;
+}
+
+export interface AppointmentUpdateInput {
+  serviceId?: string;
+  date?: string;
+  time?: string;
+  notes?: string | null;
+  adminNote?: string | null;
+}
+
+export interface CustomerInput {
+  name: string;
+  phone: string;
+  email: string | null;
+  notes: string | null;
+}
 
 export const customersApi = {
   list: (filters: { q?: string; page?: number; pageSize?: number }) =>
     api<Paginated<CustomerListItem>>(`/admin/customers${query(filters)}`),
   get: (id: string) => api<CustomerDetail>(`/admin/customers/${encodeURIComponent(id)}`),
+  create: (input: CustomerInput) => api<CustomerDetail>("/admin/customers", { method: "POST", body: input }),
+  update: (id: string, input: Partial<CustomerInput>) =>
+    api<CustomerDetail>(`/admin/customers/${encodeURIComponent(id)}`, { method: "PATCH", body: input }),
+  remove: (id: string) =>
+    api<{ deleted: boolean; appointmentsDeleted: number }>(`/admin/customers/${encodeURIComponent(id)}`, { method: "DELETE" }),
+};
+
+export interface AdminAccountInput {
+  name: string;
+  email: string;
+  role: AdminRole;
+  isActive?: boolean;
+  password?: string;
+}
+
+export const usersApi = {
+  list: () => api<AdminAccount[]>("/admin/users"),
+  create: (input: AdminAccountInput & { password: string }) => api<AdminAccount>("/admin/users", { method: "POST", body: input }),
+  update: (id: string, input: Partial<AdminAccountInput>) =>
+    api<AdminAccount>(`/admin/users/${encodeURIComponent(id)}`, { method: "PATCH", body: input }),
+  remove: (id: string) => api<{ deleted: boolean }>(`/admin/users/${encodeURIComponent(id)}`, { method: "DELETE" }),
+};
+
+export interface ReviewInput {
+  authorName: string;
+  rating: number;
+  text: string;
+  reviewDate: string | null;
+  photoUrl: string | null;
+  isVisible: boolean;
+}
+
+export const reviewsApi = {
+  list: () => api<AdminReview[]>("/admin/reviews"),
+  create: (input: ReviewInput) => api<AdminReview>("/admin/reviews", { method: "POST", body: input }),
+  update: (id: string, input: Partial<ReviewInput> & { sortOrder?: number }) =>
+    api<AdminReview>(`/admin/reviews/${encodeURIComponent(id)}`, { method: "PATCH", body: input }),
+  remove: (id: string) => api<{ deleted: boolean }>(`/admin/reviews/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  getSettings: () => api<ReviewSettings>("/admin/reviews/settings"),
+  saveSettings: (input: { rating: string; totalReviews: string; googleMapsUrl: string; writeReviewUrl: string }) =>
+    api<ReviewSettings>("/admin/reviews/settings", { method: "PATCH", body: input }),
 };
 
 export interface ServiceInput {

@@ -14,23 +14,27 @@ import {
   LogoutIcon,
   MenuIcon,
   SettingsIcon,
+  ShieldIcon,
   SparkleIcon,
+  StarIcon,
   UsersIcon,
 } from "./Icons";
 
-const NAV: { href: string; label: string; icon: ComponentType<SVGProps<SVGSVGElement>> }[] = [
+const NAV: { href: string; label: string; icon: ComponentType<SVGProps<SVGSVGElement>>; ownerOnly?: boolean }[] = [
   { href: "/admin/dashboard", label: "Dashboard", icon: DashboardIcon },
   { href: "/admin/appointments", label: "Appointments", icon: CalendarIcon },
+  { href: "/admin/customers", label: "Customers", icon: UsersIcon },
   { href: "/admin/services", label: "Services", icon: SparkleIcon },
   { href: "/admin/gallery", label: "Gallery", icon: ImageIcon },
-  { href: "/admin/customers", label: "Customers", icon: UsersIcon },
+  { href: "/admin/reviews", label: "Reviews", icon: StarIcon },
+  { href: "/admin/staff", label: "Staff logins", icon: ShieldIcon, ownerOnly: true },
   { href: "/admin/settings", label: "Settings", icon: SettingsIcon },
 ];
 
 /** Sidebar + top bar around every admin page. On phones the sidebar slides in from a menu button. */
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { admin, logout } = useAuth();
+  const { admin, logout, isOwner } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -72,7 +76,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
       <nav aria-label="Admin" className={`flex-1 px-3 ${sidebarCollapsed ? "lg:px-2" : ""}`}>
         <ul className="space-y-1">
-          {NAV.map(({ href, label, icon: NavIcon }) => {
+          {NAV.filter((item) => !item.ownerOnly || isOwner).map(({ href, label, icon: NavIcon }) => {
             const active = pathname.startsWith(href);
             return (
               <li key={href}>

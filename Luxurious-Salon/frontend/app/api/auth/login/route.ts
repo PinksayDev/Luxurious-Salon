@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export function POST(request: Request) {
   return handle(async () => {
     const ip = clientIp(request);
-    enforceRateLimit(`login:${ip}`, 10, 15 * MINUTE);
+    await enforceRateLimit(`login:${ip}`, 10, 15 * MINUTE);
     const body = loginSchema.parse(await readJson(request));
 
     const { token, expiresAt, context } = await login(body.email, body.password, {
