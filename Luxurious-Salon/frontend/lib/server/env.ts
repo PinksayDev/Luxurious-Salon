@@ -66,9 +66,12 @@ export function settings(): Settings {
     throw new Error(`Invalid environment configuration:\n  - ${errors.join("\n  - ")}`);
   }
 
-  const cloudName = get("CLOUDINARY_CLOUD_NAME");
-  const apiKey = get("CLOUDINARY_API_KEY");
-  const apiSecret = get("CLOUDINARY_API_SECRET");
+  // Cloudinary: either the three separate settings, or the single CLOUDINARY_URL that Cloudinary's
+  // dashboard shows (cloudinary://API_KEY:API_SECRET@CLOUD_NAME). Separate settings win if both are set.
+  const fromUrl = parseCloudinaryUrl(get("CLOUDINARY_URL"));
+  const cloudName = get("CLOUDINARY_CLOUD_NAME") || fromUrl?.cloudName || "";
+  const apiKey = get("CLOUDINARY_API_KEY") || fromUrl?.apiKey || "";
+  const apiSecret = get("CLOUDINARY_API_SECRET") || fromUrl?.apiSecret || "";
 
   const placesKey = get("GOOGLE_PLACES_API_KEY");
   const placeId = get("GOOGLE_PLACE_ID");
@@ -107,6 +110,12 @@ export function settings(): Settings {
         : null,
   };
   return cached;
+}
+
+function parseCloudinaryUrl(value: string): { cloudName: string; apiKey: string; apiSecret: string } | null {
+  const match = /^cloudinary:\/\/([^:@\s]+):([^@\s]+)@([^/?#\s]+)/.exec(value);
+  if (!match) return null;
+  return { apiKey: decodeURIComponent(match[1]), apiSecret: decodeURIComponent(match[2]), cloudName: match[3] };
 }
 
 function randomDevSecret(): string {

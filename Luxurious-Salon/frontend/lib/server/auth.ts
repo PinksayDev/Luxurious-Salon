@@ -191,7 +191,7 @@ export async function logoutEverywhere(adminId: string): Promise<void> {
 export async function changePassword(context: AuthContext, currentPassword: string, newPassword: string): Promise<void> {
   const envAdmin = settings().envAdmin;
   if (envAdmin && context.admin.email === envAdmin.email) {
-    throw new HttpError(400, "This account's password is set in the server settings (ADMIN_PASSWORD). Change it there.");
+    throw new HttpError(400, "The password for this account can't be changed here. Please contact your website administrator.");
   }
   const prisma = db();
   const admin = await prisma.admin.findUniqueOrThrow({ where: { id: context.admin.id } });

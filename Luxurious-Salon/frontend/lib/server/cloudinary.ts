@@ -18,7 +18,7 @@ export interface UploadedImage {
 
 function requireCloudinary(): CloudinarySettings {
   const config = settings().cloudinary;
-  if (!config) throw new HttpError(503, "Photo uploads are not set up yet (Cloudinary settings are missing).");
+  if (!config) throw new HttpError(503, "Photo uploads are not available right now. Please contact your website administrator.");
   cloudinary.config({ cloud_name: config.cloudName, api_key: config.apiKey, api_secret: config.apiSecret, secure: true });
   return config;
 }

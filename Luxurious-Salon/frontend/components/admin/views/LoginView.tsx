@@ -155,8 +155,7 @@ export function LoginView() {
           </form>
 
           <p className="mt-8 text-sm text-cocoa/60">
-            Forgot your password? Reset it from the computer that manages the site with{" "}
-            <code className="rounded bg-blush/60 px-1.5 py-0.5 text-[13px]">npm run seed:admin</code>.
+            Forgot your password? Please contact your website administrator.
           </p>
           <p className="mt-3 text-sm text-cocoa/60">
             Setting up the first admin?{" "}
