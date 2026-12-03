@@ -1,25 +1,29 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useActiveSection } from "@/hooks/useActiveSection";
 import { useScrolled } from "@/hooks/useScrolled";
 import { SALON } from "@/lib/salon";
 
+// Real pages (not just sections of the home page), so search engines can find and rank each one.
 const NAV_LINKS = [
-  { href: "#home", label: "Home" },
-  { href: "#about", label: "About" },
-  { href: "#services", label: "Services" },
-  { href: "#gallery", label: "Gallery" },
-  { href: "#testimonials", label: "Reviews" },
-  { href: "#contact", label: "Contact" },
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/services", label: "Services" },
+  { href: "/offers", label: "Offers" },
+  { href: "/blog", label: "Blog" },
+  { href: "/contact", label: "Contact" },
 ] as const;
 
-const SECTION_IDS = NAV_LINKS.map((link) => link.href.slice(1));
+function isActive(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const scrolled = useScrolled(8);
-  const activeId = useActiveSection(SECTION_IDS);
+  const pathname = usePathname();
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   // Stop the page scrolling behind the open mobile menu.
@@ -56,34 +60,34 @@ export function Header() {
   return (
     <header className={`site-header${scrolled ? " is-scrolled" : ""}`} id="top">
       <div className="header-inner container">
-        <a className="brand" href="#home" aria-label={`${SALON.name} — home`}>
+        <Link className="brand" href="/" aria-label={`${SALON.name} — home`} onClick={closeMenu}>
           <span className="brand-name">
             {SALON.brandLead} <em>{SALON.brandAccent}</em>
           </span>
-          <span className="brand-tag">Salon &amp; Spa</span>
-        </a>
+          <span className="brand-tag">Unisex Salon &amp; Spa</span>
+        </Link>
 
         <nav className={`main-nav${menuOpen ? " is-open" : ""}`} id="main-nav" aria-label="Main navigation">
           <ul className="nav-list">
             {NAV_LINKS.map(({ href, label }) => {
-              const active = activeId === href.slice(1);
+              const active = isActive(pathname, href);
               return (
                 <li key={href}>
-                  <a
+                  <Link
                     className={`nav-link${active ? " is-active" : ""}`}
                     href={href}
-                    aria-current={active ? "location" : undefined}
+                    aria-current={active ? "page" : undefined}
                     onClick={closeMenu}
                   >
                     {label}
-                  </a>
+                  </Link>
                 </li>
               );
             })}
           </ul>
-          <a className="btn btn-primary nav-book" href="#booking" onClick={closeMenu}>
+          <Link className="btn btn-primary nav-book" href="/#booking" onClick={closeMenu}>
             Book Appointment
-          </a>
+          </Link>
         </nav>
 
         <button

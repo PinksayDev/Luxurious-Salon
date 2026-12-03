@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Playfair_Display } from "next/font/google";
+import { JsonLd } from "@/components/seo/Seo";
 import { Footer } from "@/components/site/Footer";
 import { Header } from "@/components/site/Header";
 import { InstallAppPrompt } from "@/components/site/InstallAppPrompt";
 import { MobileTabBar } from "@/components/site/MobileTabBar";
 import { HERO_IMAGES } from "@/lib/content";
 import { SALON, SITE_URL } from "@/lib/salon";
+import { salonJsonLd } from "@/lib/seo/site";
 import "@/styles/site.css";
 
 // Fonts are downloaded at build time and served from this website (faster, no Google request
@@ -24,15 +26,23 @@ const dmSans = DM_Sans({
   display: "swap",
 });
 
-const TITLE = `${SALON.name} | Beauty That Feels Like You`;
+const TITLE = `${SALON.name} | Best Unisex Salon & Spa in Baner, Pune`;
 const DESCRIPTION =
-  `${SALON.name} — considered hair, skin, makeup, nail and spa rituals in a calm, light-filled studio.`;
+  "Unisex salon & spa on Pancard Club Road, Baner, Pune. Haircuts, hair colour, keratin, hair spa, facials, HydraFacial, waxing, nails, bridal makeup & men's grooming.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: TITLE, template: `%s | ${SALON.name}` },
   description: DESCRIPTION,
-  alternates: { canonical: "/" },
+  applicationName: SALON.name,
+  category: "beauty",
+  // Each page sets its own canonical address; none is set here, so pages never point to the home page by mistake.
+  // Google Search Console / Bing ownership codes: set GOOGLE_SITE_VERIFICATION / BING_SITE_VERIFICATION on Vercel.
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
+  },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
   openGraph: {
     type: "website",
     siteName: SALON.name,
@@ -64,10 +74,12 @@ export const viewport: Viewport = {
 
 export default function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="en-IN" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* Marks that JavaScript is running, so scroll-reveal content starts hidden (as in the original). */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('has-js')" }} />
+        {/* Tells search engines this is a unisex beauty salon & spa in Baner, Pune (address, hours, services). */}
+        <JsonLd data={salonJsonLd()} />
       </head>
       <body className={`${playfair.variable} ${dmSans.variable}`}>
         <a className="skip-link" href="#main">

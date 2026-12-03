@@ -32,6 +32,7 @@ Deploy in this order: **Neon → Cloudinary → Vercel**.
 
 - [ ] Import the GitHub repository in Vercel.
 - [ ] Set **Root Directory** to `frontend`. The framework (Next.js) is detected automatically.
+- [ ] `frontend/vercel.json` runs the site's server code in Singapore (`sin1`), next to the Neon database. If you ever move the database to another region, change it there too (check **Settings → Functions → Function Region**).
 - [ ] Environment variables (Vercel → Settings → Environment Variables):
 
 | Variable | Value |

@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/server/auth";
 import { handle, ok, parseId, readJson } from "@/lib/server/http";
+import { refreshPublicPages } from "@/lib/server/public-cache";
 import { attachServiceImage } from "@/lib/server/services";
 import { replaceImageSchema } from "@/lib/server/gallery";
 
@@ -14,6 +15,8 @@ export function POST(request: Request, { params }: { params: Promise<{ id: strin
     await requireAdmin(request);
     const id = parseId((await params).id);
     const body = replaceImageSchema.parse(await readJson(request));
-    return ok(await attachServiceImage(id, body.publicId));
+    const service = await attachServiceImage(id, body.publicId);
+    refreshPublicPages();
+    return ok(service);
   });
 }

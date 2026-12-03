@@ -1,72 +1,28 @@
+import { Roboto } from "next/font/google";
+import { GoogleG, GoogleReviewsCarousel, GoogleStars } from "@/components/site/GoogleReviewsCarousel";
 import { Reveal } from "@/components/ui/Reveal";
 import { SALON } from "@/lib/salon";
 import { staggerDelay } from "@/lib/stagger";
-import type { GoogleReview, GoogleReviewsData, Testimonial } from "@/types/content";
+import type { GoogleReviewsData, Testimonial } from "@/types/content";
 
-/** Five stars, filled to the nearest whole rating. Screen readers hear the exact rating instead. */
-function Stars({ rating, className = "" }: { rating: number; className?: string }) {
-  const filled = Math.round(rating);
-  return (
-    <span className={`review-stars ${className}`} role="img" aria-label={`Rated ${rating} out of 5`}>
-      {[1, 2, 3, 4, 5].map((star) => (
-        <span key={star} aria-hidden="true" className={star <= filled ? "is-filled" : undefined}>
-          ★
-        </span>
-      ))}
-    </span>
-  );
+// Google's own typeface, so the review widget looks like Google's.
+const roboto = Roboto({ subsets: ["latin"], weight: ["400", "500"], display: "swap" });
+
+/** Google's words for an average rating. */
+function ratingLabel(rating: number) {
+  if (rating >= 4.5) return "EXCELLENT";
+  if (rating >= 4) return "GREAT";
+  if (rating >= 3) return "GOOD";
+  return "AVERAGE";
 }
 
-function GoogleReviewCard({ review, index }: { review: GoogleReview; index: number }) {
-  const name = review.authorName ?? "Google user";
-  return (
-    <Reveal as="figure" className="testimonial review-card" delay={staggerDelay(index)}>
-      <div className="review-meta">
-        {review.rating !== null && <Stars rating={review.rating} />}
-        {review.relativeTime && (
-          <time className="review-date" dateTime={review.publishTime ?? undefined}>
-            {review.relativeTime}
-          </time>
-        )}
-      </div>
-      <blockquote className="review-text">{review.text}</blockquote>
-      <figcaption className="review-author">
-        {review.authorPhotoUri ? (
-          // Google's own profile photo URL, shown as Google provides it (attribution requirement).
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="review-avatar" src={review.authorPhotoUri} alt="" width={40} height={40} loading="lazy" referrerPolicy="no-referrer" />
-        ) : (
-          <span className="review-avatar review-avatar-initial" aria-hidden="true">
-            {name.charAt(0).toUpperCase()}
-          </span>
-        )}
-        <span className="review-author-text">
-          {review.authorUri ? (
-            <a className="t-name" href={review.authorUri} target="_blank" rel="noopener noreferrer nofollow">
-              {name}
-            </a>
-          ) : (
-            <span className="t-name">{name}</span>
-          )}
-          {review.reviewUri ? (
-            <a className="t-detail" href={review.reviewUri} target="_blank" rel="noopener noreferrer nofollow">
-              Review on Google
-            </a>
-          ) : (
-            <span className="t-detail">Review on Google</span>
-          )}
-        </span>
-      </figcaption>
-    </Reveal>
-  );
-}
-
-// Shows genuine Google reviews when the backend has them; otherwise genuine reviews added by hand
-// (TESTIMONIALS in lib/content.ts); otherwise an honest "reviews coming soon" note. Nothing is invented.
+// Shows Google reviews (live from Google, or entered in content/google-reviews.json) in a Google-style widget;
+// otherwise genuine reviews added by hand (TESTIMONIALS in lib/content.ts); otherwise an honest "coming soon" note.
 export function Testimonials({ testimonials, google }: { testimonials: Testimonial[]; google: GoogleReviewsData | null }) {
   const googleReviews = google?.status === "ok" ? google.reviews : [];
   const place = google?.status === "ok" ? google.place : null;
   const googleLink = place?.googleMapsUri ?? null;
+  const writeLink = google?.writeReviewUri ?? googleLink;
 
   return (
     <section className="testimonials section" id="testimonials" aria-labelledby="testimonials-title">
@@ -79,41 +35,44 @@ export function Testimonials({ testimonials, google }: { testimonials: Testimoni
         </Reveal>
 
         {googleReviews.length > 0 ? (
-          <>
-            {place?.rating !== null && place?.rating !== undefined && (
-              <Reveal className="reviews-summary">
-                <span className="reviews-score">{place.rating.toFixed(1)}</span>
-                <span className="reviews-summary-text">
-                  <Stars rating={place.rating} className="review-stars-lg" />
+          <Reveal className={`g-widget ${roboto.className}`}>
+            <div className="g-summary">
+              <div className="g-summary-brand">
+                <GoogleG size={34} />
+                <div>
+                  <p className="g-summary-title">Google Reviews</p>
+                  {place?.name && <p className="g-summary-place">{place.name}</p>}
+                </div>
+              </div>
+              {place?.rating !== null && place?.rating !== undefined && (
+                <div className="g-summary-score">
+                  <span className="g-summary-label">{ratingLabel(place.rating)}</span>
+                  <span className="g-summary-number">{place.rating.toFixed(1)}</span>
+                  <GoogleStars rating={place.rating} size={22} />
                   {place.userRatingCount !== null && (
-                    <span>
-                      Based on {place.userRatingCount} Google {place.userRatingCount === 1 ? "review" : "reviews"}
+                    <span className="g-summary-count">
+                      Based on <strong>{place.userRatingCount}</strong> {place.userRatingCount === 1 ? "review" : "reviews"}
                     </span>
                   )}
-                </span>
-              </Reveal>
-            )}
-
-            <div className="testimonial-grid review-grid">
-              {googleReviews.map((review, index) => (
-                <GoogleReviewCard review={review} index={index} key={`${review.authorName}-${review.publishTime}-${index}`} />
-              ))}
-            </div>
-
-            <div className="reviews-footer">
-              <p className="google-attribution">
-                Reviews from <span translate="no">Google Maps</span>
-                {place?.userRatingCount && place.userRatingCount > googleReviews.length
-                  ? ` · showing ${googleReviews.length} of ${place.userRatingCount}, as selected by Google`
-                  : ""}
-              </p>
-              {googleLink && (
-                <a className="btn btn-outline" href={googleLink} target="_blank" rel="noopener noreferrer">
-                  Read More Reviews on Google
+                </div>
+              )}
+              {writeLink && (
+                <a className="g-write" href={writeLink} target="_blank" rel="noopener noreferrer">
+                  Review us on Google
                 </a>
               )}
             </div>
-          </>
+
+            <GoogleReviewsCarousel reviews={googleReviews} />
+
+            {googleLink && (
+              <p className="g-footer">
+                <a href={googleLink} target="_blank" rel="noopener noreferrer">
+                  See all reviews on Google
+                </a>
+              </p>
+            )}
+          </Reveal>
         ) : testimonials.length > 0 ? (
           <div className="testimonial-grid">
             {testimonials.map((testimonial, index) => (

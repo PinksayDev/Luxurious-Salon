@@ -7,14 +7,14 @@ export function Hero() {
     <section className="hero" id="home" aria-labelledby="hero-title">
       <div className="hero-inner container">
         <div className="hero-copy">
-          <p className="eyebrow">Hair · Skin · Makeup · Spa</p>
+          <p className="eyebrow">Unisex Salon &amp; Spa · Baner, Pune</p>
           <h1 id="hero-title">
             <span>Beauty that feels like luxury,</span>
             <em>only at {SALON.name}.</em>
           </h1>
           <p className="hero-lead">
-            Step into a world of beauty, relaxation and elegance.
-Enjoy thoughtful care that helps you look beautiful and feel confident...
+            Hair, skin, nails, makeup and spa for women and men on Pancard Club Road, Baner. Thoughtful care that helps you look
+            beautiful and feel confident.
           </p>
           <div className="hero-actions">
             <a className="btn btn-primary" href="#booking">
