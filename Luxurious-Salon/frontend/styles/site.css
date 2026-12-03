@@ -473,7 +473,6 @@ h2 { margin-bottom: 24px; }
     text-align: center;
 }
 .about-closing-inner { display: flex; flex-direction: column; align-items: center; }
-.about-closing-line { width: 1px; height: 48px; margin-bottom: 28px; background: var(--rose); }
 .about-closing h3 {
     max-width: 760px;
     margin-bottom: 20px;
@@ -1752,3 +1751,6 @@ a.g-name:hover { text-decoration: underline; }
     .g-summary { padding: 16px; }
     .g-write { width: 100%; justify-content: center; }
 }
+
+/* Booking spam trap: kept off-screen (not display:none, which some bots skip). */
+.hp-field { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

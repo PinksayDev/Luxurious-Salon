@@ -67,7 +67,6 @@ export function About() {
       {/* Closing — typography on a cocoa band, no photograph */}
       <div className="about-closing">
         <Reveal className="about-closing-inner container">
-          <span className="about-closing-line" aria-hidden="true" />
           <h3>
             Your time. Your beauty. <em>Your moment.</em>
           </h3>

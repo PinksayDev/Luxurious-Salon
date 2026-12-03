@@ -71,6 +71,7 @@ model Customer {
   name      String   @db.VarChar(120)
   phone     String   @unique @db.VarChar(20) // stored in one consistent format
   email     String?  @db.VarChar(254)
+  notes     String?  @db.VarChar(1000) // private notes about the guest, for admins
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -145,4 +146,42 @@ model GalleryImage {
 
   @@index([isVisible, sortOrder])
   @@map("gallery_images")
+}
+
+// ---------- Google reviews (entered by hand in the admin panel) ----------
+
+model Review {
+  id         String    @id @default(cuid())
+  authorName String    @db.VarChar(120)
+  rating     Int // 1–5 stars
+  text       String    @db.VarChar(4000)
+  reviewDate DateTime? @db.Date // when it was posted on Google (shown as "2 weeks ago")
+  photoUrl   String?   @db.VarChar(1000) // reviewer's Google profile photo (optional)
+  isVisible  Boolean   @default(true)
+  sortOrder  Int       @default(0)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([isVisible, sortOrder])
+  @@map("reviews")
+}
+
+// Small website settings edited in the admin panel (e.g. the Google rating summary).
+model SiteSetting {
+  key       String   @id @db.VarChar(80)
+  value     String   @db.VarChar(2000)
+  updatedAt DateTime @updatedAt
+
+  @@map("site_settings")
+}
+
+// Request counters for rate limits and login lockouts, shared by every server.
+// The key is a one-way fingerprint (SHA-256) — no IP addresses or emails are stored.
+model RateLimit {
+  key         String   @id @db.VarChar(80)
+  count       Int
+  windowStart DateTime
+
+  @@index([windowStart])
+  @@map("rate_limits")
 }

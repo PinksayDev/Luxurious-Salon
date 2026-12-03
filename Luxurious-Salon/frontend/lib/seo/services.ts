@@ -45,9 +45,9 @@ const unsplash = (id: string, alt: string): SiteImage => ({
 });
 
 const IMG = {
-  blowout: { src: "/images/signature-blowout.png", alt: "Stylist giving a guest a glossy blow-dry at Luxurious Looks Salon, Baner", width: 768, height: 1022 },
-  colour: { src: "/images/hair-color-burgundy.png", alt: "Rich burgundy hair colour finished at Luxurious Looks Salon, Baner", width: 765, height: 1020 },
-  stations: { src: "/images/about-styling-stations.png", alt: "Styling stations inside Luxurious Looks Salon on Pancard Club Road, Baner", width: 768, height: 1024 },
+  blowout: { src: "/images/signature-blowout.webp", alt: "Stylist giving a guest a glossy blow-dry at Luxurious Looks Salon, Baner", width: 768, height: 1022 },
+  colour: { src: "/images/hair-color-burgundy.webp", alt: "Rich burgundy hair colour finished at Luxurious Looks Salon, Baner", width: 765, height: 1020 },
+  stations: { src: "/images/about-styling-stations.webp", alt: "Styling stations inside Luxurious Looks Salon on Pancard Club Road, Baner", width: 768, height: 1024 },
   wash: unsplash("photo-1595476108010-b4d1f102b1b1", "Guest relaxing during a hair wash and scalp massage"),
   facial: unsplash("photo-1570172619644-dfd03ed5d881", "Guest relaxing during a facial treatment"),
   skincare: unsplash("photo-1601049541289-9b1b7bbbfe19", "Professional skincare product used in salon treatments"),

@@ -29,6 +29,8 @@ export const createAppointmentSchema = z.strictObject({
   date: z.string().trim().regex(DATE_TEXT, { error: "Please choose a preferred date." }),
   time: z.enum(TIME_SLOTS, { error: "Please choose a preferred time." }),
   notes: optionalText(1000, "Please keep your note under 1000 characters."),
+  /** Hidden spam-trap field: real visitors never fill it in. */
+  website: z.string().max(500).optional(),
 });
 
 export const listAppointmentsSchema = z.object({
@@ -47,6 +49,98 @@ export const statusSchema = z.strictObject({
 export const noteSchema = z.strictObject({
   adminNote: z.string().max(1000),
 });
+
+const phoneText = z.string().trim().regex(/^[+\d\s().-]{7,25}$/, { error: "Please enter a valid phone number." });
+const nullableEmail = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? null : value),
+  z.email({ error: "Please enter a valid email address." }).max(254).nullable().optional(),
+);
+const timeText = z.string().trim().min(1, { error: "Please enter a time." }).max(60, { error: "Keep the time under 60 characters." });
+
+/** POST /api/admin/appointments — a booking added by the salon (phone call, walk-in…). */
+export const adminCreateAppointmentSchema = z.strictObject({
+  name: z.string().trim().min(2, { error: "Please enter the guest's name." }).max(120),
+  phone: phoneText,
+  email: nullableEmail,
+  serviceId: z.string().trim().min(1, { error: "Please choose a service." }).max(40),
+  date: z.string().trim().regex(DATE_TEXT, { error: "Please choose a date." }),
+  time: timeText,
+  notes: optionalText(1000),
+  adminNote: optionalText(1000),
+  status: z.enum(STATUSES).optional(),
+});
+
+/** PATCH /api/admin/appointments/:id — change the booking details (status has its own route). */
+export const adminUpdateAppointmentSchema = z.strictObject({
+  serviceId: z.string().trim().min(1).max(40).optional(),
+  date: z.string().trim().regex(DATE_TEXT, { error: "Please choose a date." }).optional(),
+  time: timeText.optional(),
+  notes: z.string().trim().max(1000).nullable().optional(),
+  adminNote: z.string().max(1000).nullable().optional(),
+});
+
+/** A booking entered by an admin. Any date is allowed (e.g. recording a past walk-in); any service, even hidden ones. */
+export async function createAdminAppointment(input: z.infer<typeof adminCreateAppointmentSchema>) {
+  const phone = normalizePhone(input.phone);
+  if (!phone) throw fieldError("phone", "Please enter a valid phone number.");
+  if (!isValidDateOnly(input.date)) throw fieldError("date", "Please choose a valid date.");
+
+  const prisma = db();
+  const service = await prisma.service.findUnique({ where: { id: input.serviceId } });
+  if (!service) throw fieldError("serviceId", "Please choose a service.");
+
+  const status = input.status ?? "CONFIRMED";
+  const appointment = await prisma.$transaction(async (tx) => {
+    const customer = await tx.customer.upsert({
+      where: { phone },
+      create: { name: input.name, phone, email: input.email ?? null },
+      update: { name: input.name, ...(input.email ? { email: input.email } : {}) },
+    });
+    return tx.appointment.create({
+      data: {
+        customerId: customer.id,
+        serviceId: service.id,
+        serviceName: service.name,
+        preferredDate: dateOnlyToDate(input.date),
+        preferredTime: input.time,
+        notes: input.notes,
+        adminNote: input.adminNote,
+        status,
+        statusChangedAt: status === "PENDING" ? null : new Date(),
+      },
+      include: { customer: CUSTOMER_SUMMARY },
+    });
+  });
+  return toAdminAppointment(appointment);
+}
+
+export async function updateAppointmentDetails(id: string, input: z.infer<typeof adminUpdateAppointmentSchema>) {
+  await getAppointment(id);
+  const data: Prisma.AppointmentUncheckedUpdateInput = {};
+
+  if (input.serviceId !== undefined) {
+    const service = await db().service.findUnique({ where: { id: input.serviceId } });
+    if (!service) throw fieldError("serviceId", "Please choose a service.");
+    data.serviceId = service.id;
+    data.serviceName = service.name;
+  }
+  if (input.date !== undefined) {
+    if (!isValidDateOnly(input.date)) throw fieldError("date", "Please choose a valid date.");
+    data.preferredDate = dateOnlyToDate(input.date);
+  }
+  if (input.time !== undefined) data.preferredTime = input.time;
+  if (input.notes !== undefined) data.notes = input.notes?.trim() || null;
+  if (input.adminNote !== undefined) data.adminNote = input.adminNote?.trim() || null;
+
+  const appointment = await db().appointment.update({ where: { id }, data, include: { customer: CUSTOMER_SUMMARY } });
+  return toAdminAppointment(appointment);
+}
+
+export async function deleteAppointment(id: string) {
+  await getAppointment(id);
+  await db().appointment.delete({ where: { id } });
+  return { deleted: true };
+}
 
 const CUSTOMER_SUMMARY = { select: { id: true, name: true, phone: true, email: true } } as const;
 

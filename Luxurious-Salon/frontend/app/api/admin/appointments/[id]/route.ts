@@ -1,4 +1,4 @@
-import { getAppointment, noteSchema, updateAppointmentNote } from "@/lib/server/appointments";
+import { adminUpdateAppointmentSchema, deleteAppointment, getAppointment, updateAppointmentDetails } from "@/lib/server/appointments";
 import { requireAdmin } from "@/lib/server/auth";
 import { handle, ok, parseId, readJson } from "@/lib/server/http";
 
@@ -14,12 +14,20 @@ export function GET(request: Request, { params }: Params) {
   });
 }
 
-/** PATCH /api/admin/appointments/:id — private note for admins. */
+/** PATCH /api/admin/appointments/:id — change service, date, time, guest message or private note. */
 export function PATCH(request: Request, { params }: Params) {
   return handle(async () => {
     await requireAdmin(request);
     const id = parseId((await params).id);
-    const body = noteSchema.parse(await readJson(request));
-    return ok(await updateAppointmentNote(id, body.adminNote));
+    const input = adminUpdateAppointmentSchema.parse(await readJson(request));
+    return ok(await updateAppointmentDetails(id, input));
+  });
+}
+
+/** DELETE /api/admin/appointments/:id — salon owner only. */
+export function DELETE(request: Request, { params }: Params) {
+  return handle(async () => {
+    await requireAdmin(request, ["OWNER"]);
+    return ok(await deleteAppointment(parseId((await params).id)));
   });
 }

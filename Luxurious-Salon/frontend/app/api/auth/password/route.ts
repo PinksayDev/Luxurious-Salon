@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export function PATCH(request: Request) {
   return handle(async () => {
     const auth = await requireAdmin(request);
-    enforceRateLimit(`password:${clientIp(request)}`, 5, 15 * MINUTE);
+    await enforceRateLimit(`password:${clientIp(request)}`, 5, 15 * MINUTE);
     const body = changePasswordSchema.parse(await readJson(request));
     await changePassword(auth, body.currentPassword, body.newPassword);
     return ok({ passwordChanged: true });

@@ -5,8 +5,10 @@ import { formatDate, formatDateTime, formatPhone, STATUS_LABELS, STATUS_TRANSITI
 import { appointmentsApi } from "@/services/admin-api";
 import { ApiError } from "@/services/api";
 import type { Appointment, AppointmentStatus } from "@/types/admin";
+import { AppointmentFormModal } from "./AppointmentFormModal";
+import { useAuth } from "./AuthProvider";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { MailIcon, PhoneIcon } from "./Icons";
+import { EditIcon, MailIcon, PhoneIcon, TrashIcon } from "./Icons";
 import { Modal } from "./Modal";
 import { useToast } from "./Toast";
 import { Button, ErrorState, InlineAlert, LoadingState, StatusBadge, TextArea } from "./ui";
@@ -30,11 +32,17 @@ interface AppointmentDetailProps {
   onClose: () => void;
   /** Called after any change so the list behind can refresh. */
   onChanged: (appointment: Appointment) => void;
+  /** Called after the appointment is deleted. */
+  onDeleted?: () => void;
 }
 
 /** Full details of one booking request, with the actions the admin can take. */
-export function AppointmentDetail({ appointmentId, onClose, onChanged }: AppointmentDetailProps) {
+export function AppointmentDetail({ appointmentId, onClose, onChanged, onDeleted }: AppointmentDetailProps) {
   const toast = useToast();
+  const { isOwner } = useAuth();
+  const [editOpen, setEditOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [appointment, setAppointment] = useState<Appointment | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [note, setNote] = useState("");
@@ -94,6 +102,23 @@ export function AppointmentDetail({ appointmentId, onClose, onChanged }: Appoint
     }
   };
 
+  const deleteAppointment = async () => {
+    if (!appointment) return;
+    setDeleting(true);
+    try {
+      await appointmentsApi.remove(appointment.id);
+      toast("Appointment deleted.");
+      setConfirmDelete(false);
+      onDeleted?.();
+      onClose();
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : "The appointment couldn't be deleted.");
+      setConfirmDelete(false);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const nextSteps = appointment ? STATUS_TRANSITIONS[appointment.status] : [];
   const noteChanged = appointment ? note.trim() !== (appointment.adminNote ?? "") : false;
 
@@ -105,8 +130,20 @@ export function AppointmentDetail({ appointmentId, onClose, onChanged }: Appoint
         {appointment && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <StatusBadge status={appointment.status} />
-              <p className="text-sm text-cocoa/60">Requested {formatDateTime(appointment.createdAt)}</p>
+              <div className="flex flex-wrap items-center gap-3">
+                <StatusBadge status={appointment.status} />
+                <p className="text-sm text-cocoa/60">Requested {formatDateTime(appointment.createdAt)}</p>
+              </div>
+              <div className="flex gap-1">
+                <Button variant="ghost" size="sm" icon={<EditIcon className="size-4" />} onClick={() => setEditOpen(true)}>
+                  Edit
+                </Button>
+                {isOwner && (
+                  <Button variant="ghost" size="sm" className="text-[#8a3833]" icon={<TrashIcon className="size-4" />} onClick={() => setConfirmDelete(true)}>
+                    Delete
+                  </Button>
+                )}
+              </div>
             </div>
 
             <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -184,6 +221,27 @@ export function AppointmentDetail({ appointmentId, onClose, onChanged }: Appoint
           </div>
         )}
       </Modal>
+
+      <AppointmentFormModal
+        open={editOpen}
+        appointment={appointment}
+        onClose={() => setEditOpen(false)}
+        onSaved={(updated) => {
+          setAppointment(updated);
+          setNote(updated.adminNote ?? "");
+          onChanged(updated);
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Delete this appointment?"
+        message={`${appointment?.customer?.name ?? "The guest"}'s booking for ${appointment?.serviceName ?? "this service"} will be permanently removed. This can't be undone. Tip: you can cancel it instead to keep a record.`}
+        confirmLabel="Delete appointment"
+        busy={deleting}
+        onConfirm={deleteAppointment}
+        onCancel={() => setConfirmDelete(false)}
+      />
 
       <ConfirmDialog
         open={confirmCancel}

@@ -8,7 +8,8 @@ import { formatDate, formatPhone, formatRelative, STATUS_LABELS } from "@/lib/ad
 import { appointmentsApi, type AppointmentFilters } from "@/services/admin-api";
 import type { AppointmentStatus } from "@/types/admin";
 import { AppointmentDetail } from "../AppointmentDetail";
-import { SearchIcon } from "../Icons";
+import { AppointmentFormModal } from "../AppointmentFormModal";
+import { PlusIcon, SearchIcon } from "../Icons";
 import { Button, Card, EmptyState, ErrorState, LoadingState, PageHeader, Pagination, SelectInput, Spinner, StatusBadge, TextInput } from "../ui";
 
 const STATUSES: (AppointmentStatus | "")[] = ["", "PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"];
@@ -28,6 +29,7 @@ export function AppointmentsView() {
   const openId = params.get("id");
 
   const [search, setSearch] = useState(params.get("q") ?? "");
+  const [addOpen, setAddOpen] = useState(false);
   const q = useDebouncedValue(search.trim());
 
   const setParams = (changes: Record<string, string | number | null>, resetPage = true) => {
@@ -56,7 +58,15 @@ export function AppointmentsView() {
 
   return (
     <>
-      <PageHeader title="Appointments" description="Every booking request from the website. New requests start as Pending." />
+      <PageHeader
+        title="Appointments"
+        description="Every booking — from the website or added here. Website requests start as Pending."
+        actions={
+          <Button icon={<PlusIcon className="size-4.5" />} onClick={() => setAddOpen(true)}>
+            Add appointment
+          </Button>
+        }
+      />
 
       <Card className="mb-5 p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
@@ -216,7 +226,9 @@ export function AppointmentsView() {
         )}
       </Card>
 
-      <AppointmentDetail appointmentId={openId} onClose={() => setParams({ id: null }, false)} onChanged={() => reload()} />
+      <AppointmentDetail appointmentId={openId} onClose={() => setParams({ id: null }, false)} onChanged={() => reload()} onDeleted={() => reload()} />
+
+      <AppointmentFormModal open={addOpen} appointment={null} onClose={() => setAddOpen(false)} onSaved={() => reload()} />
     </>
   );
 }
