@@ -82,6 +82,8 @@ export interface GoogleReviewsData {
     googleMapsUri: string | null;
   } | null;
   reviews: GoogleReview[];
+  /** Link for "Write a review" (hand-entered reviews only). */
+  writeReviewUri?: string | null;
   fetchedAt: string | null;
 }
 

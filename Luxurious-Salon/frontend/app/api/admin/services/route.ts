@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/server/auth";
 import { handle, ok, readJson } from "@/lib/server/http";
+import { refreshPublicPages } from "@/lib/server/public-cache";
 import { createService, createServiceSchema, listAllServices } from "@/lib/server/services";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,8 @@ export function POST(request: Request) {
   return handle(async () => {
     await requireAdmin(request);
     const input = createServiceSchema.parse(await readJson(request));
-    return ok(await createService(input), 201);
+    const service = await createService(input);
+    refreshPublicPages();
+    return ok(service, 201);
   });
 }

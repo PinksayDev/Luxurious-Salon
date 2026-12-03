@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { HomeSeo } from "@/components/seo/HomeSeo";
 import { About } from "@/components/site/About";
 import { Banner } from "@/components/site/Banner";
 import { Booking } from "@/components/site/Booking";
@@ -9,13 +11,21 @@ import { Hero } from "@/components/site/Hero";
 import { Services } from "@/components/site/Services";
 import { Testimonials } from "@/components/site/Testimonials";
 import { FEATURED_TREATMENTS, GALLERY_IMAGES, SERVICES, TESTIMONIALS, TIME_SLOTS } from "@/lib/content";
+import { getManualReviews } from "@/lib/manual-reviews";
 import { listVisibleGallery } from "@/lib/server/gallery";
 import { getGoogleReviews } from "@/lib/server/reviews";
 import { listActiveServices } from "@/lib/server/services";
 import type { GoogleReviewsData, PublicGalleryImage, PublicService, GalleryImage, SalonService } from "@/types/content";
 
-// The homepage reads the salon's content on every visit, so changes made in the admin panel show up at once.
-export const dynamic = "force-dynamic";
+// The homepage is cached, so visitors get it instantly instead of waiting for the database to wake up.
+// Admin changes to services and gallery refresh it straight away (see lib/server/public-cache.ts);
+// otherwise it is rebuilt in the background at most every 10 minutes (e.g. for live Google reviews).
+export const revalidate = 600;
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { url: "/" },
+};
 
 async function loadPublicContent() {
   // Read straight from the database and Google (on the server), so no separate backend is needed.
@@ -56,7 +66,9 @@ async function loadPublicContent() {
       }))
     : GALLERY_IMAGES;
 
-  const googleReviews = reviewsResult.status === "fulfilled" ? reviewsResult.value : null;
+  // Live Google reviews when the Google API is set up; otherwise the reviews entered in content/google-reviews.json.
+  const liveReviews = reviewsResult.status === "fulfilled" && reviewsResult.value.status === "ok" ? reviewsResult.value : null;
+  const googleReviews = liveReviews ?? getManualReviews();
 
   return { services, gallery, googleReviews };
 }
@@ -80,6 +92,7 @@ export default async function HomePage() {
         <Banner />
         <Gallery images={gallery} />
         <Testimonials testimonials={TESTIMONIALS} google={googleReviews} />
+        <HomeSeo />
         <Booking serviceOptions={bookingServices} timeSlots={TIME_SLOTS} />
         <Contact />
       </main>

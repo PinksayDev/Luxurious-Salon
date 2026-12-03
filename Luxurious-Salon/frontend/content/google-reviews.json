@@ -1,0 +1,33 @@
+{
+  "_help": "Google reviews shown on the website. Copy them from the salon's Google Business Profile. Newest first. 'date' is YYYY-MM-DD (shown as '2 weeks ago'). 'rating' and 'totalReviews' in 'place' should match Google; leave them null to use the reviews below. 'photo' is optional (a link to the reviewer's Google photo).",
+  "place": {
+    "name": "Luxurious Looks Salon",
+    "rating": null,
+    "totalReviews": null,
+    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=Luxurious%20Looks%20Salon%20Baner%20Pune",
+    "writeReviewUrl": "https://www.google.com/maps/search/?api=1&query=Luxurious%20Looks%20Salon%20Baner%20Pune"
+  },
+  "reviews": [
+    {
+      "name": "Prachi Sakhare",
+      "rating": 5,
+      "date": null,
+      "photo": null,
+      "text": "Visited the Luxurious Looks Salon, with Varsha as my beautician. She was professional, knowledgeable, and comforting. She offered a consultation, followed with hair wash, spa treatment, styling, and a much needed massage. It was a great experience, highly recommend. 👏🏻"
+    },
+    {
+      "name": "Damini Nirmal",
+      "rating": 5,
+      "date": null,
+      "photo": null,
+      "text": "Very satisfied with service. I took hair Botox treatment and I am really happy with the end result. My hairs looks healthy and shiny. Harsha ma’am was very polite and professional at the same time. Thanks luxurious looks salon team for doing such a great job"
+    },
+    {
+      "name": "Chaitali Mandal",
+      "rating": 5,
+      "date": null,
+      "photo": null,
+      "text": "I had an absolutely incredible experience here with the beautician Ms Harsha, I made a very last moment appointment for a rica waxing and not only was super professional but also very fast. We have a spick and span salon as well and the hospitality is great too. I’d love to visit again."
+    }
+  ]
+}

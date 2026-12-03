@@ -6,11 +6,12 @@ import { useActiveSection } from "@/hooks/useActiveSection";
 // Bottom tab bar, like the navigation of a phone app. Shown on phones and tablets only
 // (the desktop header is used on wide screens). Each tab jumps to a section of the page.
 const TABS = [
-  { id: "home", href: "#home", label: "Home", icon: HomeIcon, primary: false },
-  { id: "services", href: "#services", label: "Services", icon: SparkleIcon, primary: false },
-  { id: "booking", href: "#booking", label: "Book", icon: CalendarIcon, primary: true },
-  { id: "gallery", href: "#gallery", label: "Gallery", icon: ImageIcon, primary: false },
-  { id: "contact", href: "#contact", label: "Contact", icon: PhoneIcon, primary: false },
+  // "/#…" links work from every page: on the home page they scroll, elsewhere they open the home page there.
+  { id: "home", href: "/#home", label: "Home", icon: HomeIcon, primary: false },
+  { id: "services", href: "/services", label: "Services", icon: SparkleIcon, primary: false },
+  { id: "booking", href: "/#booking", label: "Book", icon: CalendarIcon, primary: true },
+  { id: "gallery", href: "/#gallery", label: "Gallery", icon: ImageIcon, primary: false },
+  { id: "contact", href: "/#contact", label: "Contact", icon: PhoneIcon, primary: false },
 ] as const;
 
 const SECTION_IDS = TABS.map((tab) => tab.id);
